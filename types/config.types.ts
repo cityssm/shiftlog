@@ -202,7 +202,6 @@ interface ConfigApplication {
 interface ConfigSession {
   cookieName?: string
   maxAgeMillis?: number
-  secret?: string
 
   doKeepAlive?: boolean
 }

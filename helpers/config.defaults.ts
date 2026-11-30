@@ -65,7 +65,6 @@ export const configDefaultValues = {
   'session.cookieName': 'shiftlog-user-sid',
   'session.doKeepAlive': false,
   'session.maxAgeMillis': hoursToMillis(1),
-  'session.secret': 'cityssm/shiftlog',
 
   'connectors.shiftLog': undefined as unknown as MSSQLConfig,
 

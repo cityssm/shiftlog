@@ -27,6 +27,7 @@ import routerLogin from '../routes/login.js';
 import routerShifts from '../routes/shifts.js';
 import routerTimesheets from '../routes/timesheets.js';
 import routerWorkOrders from '../routes/workOrders.js';
+import { getSessionSecret } from '../helpers/session.helpers.js';
 const debug = Debug(`${DEBUG_NAMESPACE}:app:${process.pid.toString().padEnd(PROCESS_ID_MAX_DIGITS)}`);
 const sessionCookieName = `${configFunctions.getConfigProperty('session.cookieName')}-${configFunctions.getConfigProperty('application.instance')}`;
 function hasSession(request) {
@@ -99,7 +100,7 @@ app.use(session({
         maxAge: configFunctions.getConfigProperty('session.maxAgeMillis'),
         sameSite: 'strict'
     },
-    secret: `${configFunctions.getConfigProperty('session.secret')}-${configFunctions.getConfigProperty('application.instance')}`,
+    secret: getSessionSecret(),
     store: new FileStoreSession({
         logFn: Debug(`${DEBUG_NAMESPACE}:session:${process.pid.toString().padEnd(PROCESS_ID_MAX_DIGITS)}`),
         path: `./data/sessions/${configFunctions.getConfigProperty('application.instance')}`,

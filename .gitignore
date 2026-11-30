@@ -22,6 +22,7 @@ node_modules/
 data/config.*
 data/*.config.*
 !data/githubActions.config.*
+data/session-secret*.txt
 
 public/images-custom/*
 
