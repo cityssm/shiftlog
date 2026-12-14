@@ -398,10 +398,12 @@ CREATE TABLE ShiftLog.WorkOrderTypeMilestones (
   workOrderTypeId INT NOT NULL,
   milestoneTitle VARCHAR(100) NOT NULL,
   milestoneDescription VARCHAR(max) NOT NULL DEFAULT '',
+  milestoneTypeDataListItemId INT,
   dueDays INT,
   orderNumber SMALLINT NOT NULL DEFAULT 0,
   PRIMARY KEY (workOrderTypeId, milestoneTitle),
-  FOREIGN KEY (workOrderTypeId) REFERENCES ShiftLog.WorkOrderTypes (workOrderTypeId)
+  FOREIGN KEY (workOrderTypeId) REFERENCES ShiftLog.WorkOrderTypes (workOrderTypeId),
+  FOREIGN KEY (milestoneTypeDataListItemId) REFERENCES ShiftLog.DataListItems (dataListItemId)
 )
 GO
 CREATE TABLE ShiftLog.WorkOrderTypeMoreInfoForms (
@@ -526,6 +528,7 @@ CREATE TABLE ShiftLog.WorkOrderMilestones (
   workOrderId INT NOT NULL,
   milestoneTitle VARCHAR(100) NOT NULL DEFAULT '',
   milestoneDescription VARCHAR(max) NOT NULL DEFAULT '',
+  milestoneTypeDataListItemId INT,
   milestoneDueDateTime datetime,
   milestoneCompleteDateTime datetime,
   assignedToId INT,
@@ -537,6 +540,7 @@ CREATE TABLE ShiftLog.WorkOrderMilestones (
   recordDelete_userName VARCHAR(30),
   recordDelete_dateTime datetime,
   FOREIGN KEY (workOrderId) REFERENCES ShiftLog.WorkOrders (workOrderId),
+  FOREIGN KEY (milestoneTypeDataListItemId) REFERENCES ShiftLog.DataListItems (dataListItemId),
   FOREIGN KEY (assignedToId) REFERENCES ShiftLog.AssignedTo (assignedToId)
 )
 GO

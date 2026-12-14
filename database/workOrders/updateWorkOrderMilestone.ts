@@ -5,6 +5,7 @@ export interface UpdateWorkOrderMilestoneForm {
   workOrderMilestoneId: number | string
   milestoneTitle: string
   milestoneDescription?: string
+  milestoneTypeDataListItemId?: number | string
   milestoneDueDateTimeString?: string
   milestoneCompleteDateTimeString?: string
   assignedToId?: number | string
@@ -22,6 +23,13 @@ export default async function updateWorkOrderMilestone(
     .input('workOrderMilestoneId', form.workOrderMilestoneId)
     .input('milestoneTitle', form.milestoneTitle)
     .input('milestoneDescription', form.milestoneDescription ?? '')
+    .input(
+      'milestoneTypeDataListItemId',
+      form.milestoneTypeDataListItemId === '' ||
+        form.milestoneTypeDataListItemId === undefined
+        ? null
+        : form.milestoneTypeDataListItemId
+    )
     .input(
       'milestoneDueDateTime',
       form.milestoneDueDateTimeString
@@ -44,6 +52,7 @@ export default async function updateWorkOrderMilestone(
       SET
         milestoneTitle = @milestoneTitle,
         milestoneDescription = @milestoneDescription,
+        milestoneTypeDataListItemId = @milestoneTypeDataListItemId,
         milestoneDueDateTime = @milestoneDueDateTime,
         milestoneCompleteDateTime = @milestoneCompleteDateTime,
         assignedToId = @assignedToId,

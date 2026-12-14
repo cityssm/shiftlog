@@ -12,18 +12,22 @@ export default async function getWorkOrderTypeDefaultMilestones(
     // eslint-disable-next-line no-secrets/no-secrets
     .query<WorkOrderTypeDefaultMilestone>(/* sql */ `
       SELECT
-        workOrderTypeId,
-        milestoneTitle,
-        milestoneDescription,
-        dueDays,
-        orderNumber
+        m.workOrderTypeId,
+        m.milestoneTitle,
+        m.milestoneDescription,
+        m.milestoneTypeDataListItemId,
+        dli.dataListItem AS milestoneTypeDataListItem,
+        m.dueDays,
+        m.orderNumber
       FROM
-        ShiftLog.WorkOrderTypeMilestones
+        ShiftLog.WorkOrderTypeMilestones m
+        LEFT JOIN ShiftLog.DataListItems dli
+          ON m.milestoneTypeDataListItemId = dli.dataListItemId
       WHERE
-        workOrderTypeId = @workOrderTypeId
+        m.workOrderTypeId = @workOrderTypeId
       ORDER BY
-        orderNumber,
-        milestoneTitle
+        m.orderNumber,
+        m.milestoneTitle
     `)
 
   return result.recordset

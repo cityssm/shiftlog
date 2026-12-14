@@ -833,6 +833,7 @@
 
 <script>
   exports.assignedToOptions = <%- JSON.stringify(assignedToOptions) %>;
+  exports.workOrderMilestoneTypes = <%- JSON.stringify(workOrderMilestoneTypes) %>;
   exports.workOrderAssignedToId = <%= workOrder.assignedToId ? workOrder.assignedToId : 'null' %>;
   exports.workOrderOpenDateTime = "<%= workOrder.workOrderOpenDateTime ? dateTimeFunctions.dateToString(workOrder.workOrderOpenDateTime) + 'T' + dateTimeFunctions.dateToTimeString(workOrder.workOrderOpenDateTime) : '' %>";
   exports.isEdit = <%= isEdit %>;

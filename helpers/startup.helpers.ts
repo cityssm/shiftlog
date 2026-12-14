@@ -12,6 +12,7 @@ const debug = Debug(`${DEBUG_NAMESPACE}:startup`)
 export const REQUIRED_SYSTEM_LISTS = {
   equipmentTypes: 'Equipment Types',
 
+  milestoneTypes: 'Work Orders - Milestone Types',
   workOrderPriorities: 'Work Orders - Priorities',
   workOrderStatuses: 'Work Orders - Statuses',
 

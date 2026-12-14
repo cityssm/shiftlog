@@ -6,6 +6,7 @@ export interface DefaultMilestoneUpdate {
   dueDays?: number | null
   milestoneDescription: string
   milestoneTitle: string
+  milestoneTypeDataListItemId?: number | null
   orderNumber: number
 }
 
@@ -37,6 +38,10 @@ export default async function updateWorkOrderTypeDefaultMilestones(
         .input('workOrderTypeId', workOrderTypeId)
         .input('milestoneTitle', trimmedTitle)
         .input('milestoneDescription', trimmedDescription)
+        .input(
+          'milestoneTypeDataListItemId',
+          milestone.milestoneTypeDataListItemId ?? null
+        )
         .input('dueDays', milestone.dueDays ?? null)
         .input('orderNumber', milestone.orderNumber)
         .query(/* sql */ `
@@ -45,6 +50,7 @@ export default async function updateWorkOrderTypeDefaultMilestones(
               workOrderTypeId,
               milestoneTitle,
               milestoneDescription,
+              milestoneTypeDataListItemId,
               dueDays,
               orderNumber
             )
@@ -53,6 +59,7 @@ export default async function updateWorkOrderTypeDefaultMilestones(
               @workOrderTypeId,
               @milestoneTitle,
               @milestoneDescription,
+              @milestoneTypeDataListItemId,
               @dueDays,
               @orderNumber
             )

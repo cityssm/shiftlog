@@ -9,6 +9,8 @@ export interface CreateWorkOrderMilestoneForm {
 
   milestoneDescription?: string
 
+  milestoneTypeDataListItemId?: number | string
+
   milestoneCompleteDateTimeString?: string
   milestoneDueDateTimeString?: string
 
@@ -49,6 +51,13 @@ export default async function createWorkOrderMilestone(
     .input('milestoneTitle', form.milestoneTitle)
     .input('milestoneDescription', form.milestoneDescription ?? '')
     .input(
+      'milestoneTypeDataListItemId',
+      form.milestoneTypeDataListItemId === '' ||
+        form.milestoneTypeDataListItemId === undefined
+        ? null
+        : form.milestoneTypeDataListItemId
+    )
+    .input(
       'milestoneDueDateTime',
       form.milestoneDueDateTimeString
         ? new Date(form.milestoneDueDateTimeString)
@@ -72,6 +81,7 @@ export default async function createWorkOrderMilestone(
           workOrderId,
           milestoneTitle,
           milestoneDescription,
+          milestoneTypeDataListItemId,
           milestoneDueDateTime,
           milestoneCompleteDateTime,
           assignedToId,
@@ -84,6 +94,7 @@ export default async function createWorkOrderMilestone(
           @workOrderId,
           @milestoneTitle,
           @milestoneDescription,
+          @milestoneTypeDataListItemId,
           @milestoneDueDateTime,
           @milestoneCompleteDateTime,
           @assignedToId,

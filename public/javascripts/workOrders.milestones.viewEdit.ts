@@ -18,12 +18,18 @@ interface AssignedToOption {
   assignedToName: string
 }
 
+interface DataListItemOption {
+  dataListItem: string
+  dataListItemId: number
+}
+
 declare const exports: {
   shiftLog: ShiftLogGlobal
 
   isEdit: boolean
 
   assignedToOptions: AssignedToOption[]
+  workOrderMilestoneTypes: DataListItemOption[]
   workOrderAssignedToId: number | null
   workOrderOpenDateTime: string
 }
@@ -153,6 +159,7 @@ declare const Sortable: {
             ${isComplete ? '<span class="icon has-text-success"><i class="fa-solid fa-check-circle"></i></span> ' : ''}
             ${isOverdue ? '<span class="icon has-text-danger"><i class="fa-solid fa-exclamation-circle"></i></span> ' : ''}
             <strong>${cityssm.escapeHTML(milestone.milestoneTitle)}</strong>
+            ${milestone.milestoneTypeDataListItem ? ` <span class="tag is-info is-light">${cityssm.escapeHTML(milestone.milestoneTypeDataListItem)}</span>` : ''}
           </div>
           ${
             milestone.milestoneDescription
@@ -301,6 +308,39 @@ declare const Sortable: {
     }
   }
 
+  function populateMilestoneTypeSelect(
+    selectElement: HTMLSelectElement,
+    milestone?: WorkOrderMilestone
+  ): void {
+    for (const milestoneType of exports.workOrderMilestoneTypes) {
+      const optionElement = document.createElement('option')
+      optionElement.value = milestoneType.dataListItemId.toString()
+      optionElement.textContent = milestoneType.dataListItem
+      selectElement.append(optionElement)
+    }
+
+    if (
+      milestone?.milestoneTypeDataListItemId !== null &&
+      milestone?.milestoneTypeDataListItemId !== undefined
+    ) {
+      const currentTypeId = milestone.milestoneTypeDataListItemId.toString()
+      if (
+        !exports.workOrderMilestoneTypes.some(
+          (milestoneType) =>
+            milestoneType.dataListItemId ===
+            milestone.milestoneTypeDataListItemId
+        )
+      ) {
+        const currentOption = document.createElement('option')
+        currentOption.value = currentTypeId
+        currentOption.textContent =
+          milestone.milestoneTypeDataListItem ?? '(Unavailable Type)'
+        selectElement.append(currentOption)
+      }
+      selectElement.value = currentTypeId
+    }
+  }
+
   function showAddMilestoneModal(): void {
     let closeModalFunction: () => void
 
@@ -335,6 +375,12 @@ declare const Sortable: {
             '#addWorkOrderMilestone--workOrderId'
           ) as HTMLInputElement
         ).value = workOrderId
+
+        populateMilestoneTypeSelect(
+          modalElement.querySelector(
+            '#addWorkOrderMilestone--milestoneTypeDataListItemId'
+          ) as HTMLSelectElement
+        )
 
         // Populate Assigned To select
         const assignedToSelect = modalElement.querySelector(
@@ -438,6 +484,13 @@ declare const Sortable: {
             '#editWorkOrderMilestone--milestoneDescription'
           ) as HTMLTextAreaElement
         ).value = milestone.milestoneDescription
+
+        populateMilestoneTypeSelect(
+          modalElement.querySelector(
+            '#editWorkOrderMilestone--milestoneTypeDataListItemId'
+          ) as HTMLSelectElement,
+          milestone
+        )
 
         // Initialize flatpickr on date fields
         const dueDateInput = modalElement.querySelector(
@@ -551,7 +604,9 @@ declare const Sortable: {
                           .slice(0, 16)
                     : '',
                   milestoneCompleteDateTimeString: completeDateTimeString,
-                  assignedToId: milestone.assignedToId ?? ''
+                  assignedToId: milestone.assignedToId ?? '',
+                  milestoneTypeDataListItemId:
+                    milestone.milestoneTypeDataListItemId ?? ''
                 },
                 (rawResponseJSON) => {
                   const responseJSON =

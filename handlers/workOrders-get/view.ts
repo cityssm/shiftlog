@@ -86,6 +86,7 @@ export default async function handler(
     workOrderTags,
 
     assignedToOptions: [],
+    workOrderMilestoneTypes: [],
     workOrderStatuses: [],
     workOrderPriorities: [],
     workOrderTypes: [workOrderType]
