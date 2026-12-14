@@ -3,22 +3,16 @@
   "version": "1.0.0-beta.1",
   "private": true,
   "description": "ShiftLog - A work management system with work order recording, shift activity logging, and timesheet tracking",
-  "keywords": [
-    "worktech"
-  ],
-  "homepage": "https://github.com/cityssm/shiftlog#readme",
-  "bugs": {
-    "url": "https://github.com/cityssm/shiftlog/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/cityssm/shiftlog.git"
-  },
   "license": "MIT",
+  "repository": "github:cityssm/shiftlog",
   "author": "The Corporation of the City of Sault Ste. Marie",
   "type": "module",
   "exports": {
     ".": "./index.js"
+  },
+  "sideEffects": true,
+  "engines": {
+    "node": ">=24.15.0"
   },
   "scripts": {
     "coverage": "cross-env NODE_ENV=development DEBUG=shiftlog:* TEST_DATABASES=true c8 --reporter=lcov --reporter=text --reporter=text-summary node --test --no-experimental-strip-types --test-concurrency 1",
@@ -29,6 +23,7 @@
     "dev:accessibility": "nodemon ./index.js -- --config data/accessibility.config.js",
     "dev:all": "nodemon ./index.js -- --config data/all.config.js",
     "dev:csd": "nodemon ./index.js -- --config data/csd.config.js",
+    "dev:bylaw": "nodemon ./index.js -- --config data/bylawEnforcement.config.js",
     "dev:graffiti": "nodemon ./index.js -- --config data/graffiti.config.js",
     "dev:itHelpdesk": "nodemon ./index.js -- --config data/itHelpdesk.config.js",
     "dev:legalAgreements": "nodemon ./index.js -- --config data/legalAgreements.config.js",
@@ -43,6 +38,7 @@
     "start:accessibility": "cross-env NODE_ENV=production node ./index.js --config data/accessibility.config.js",
     "start:all": "cross-env NODE_ENV=production node ./index.js --config data/all.config.js",
     "start:csd": "cross-env NODE_ENV=production node ./index.js --config data/csd.config.js",
+    "start:bylaw": "cross-env NODE_ENV=production node ./index.js --config data/bylawEnforcement.config.js",
     "start:graffiti": "cross-env NODE_ENV=production node ./index.js --config data/graffiti.config.js",
     "start:itHelpdesk": "cross-env NODE_ENV=production node ./index.js --config data/itHelpdesk.config.js",
     "start:legalAgreements": "cross-env NODE_ENV=production node ./index.js --config data/legalAgreements.config.js",
@@ -51,25 +47,21 @@
     "windows:install": "node ./windowsService-install.js",
     "windows:install:accessibility": "node ./windowsService-install.js --config data/accessibility.config.js",
     "windows:install:csd": "node ./windowsService-install.js --config data/csd.config.js",
+    "windows:install:bylaw": "node ./windowsService-install.js --config data/bylawEnforcement.config.js",
     "windows:install:graffiti": "node ./windowsService-install.js --config data/graffiti.config.js",
     "windows:install:itHelpdesk": "node ./windowsService-install.js --config data/itHelpdesk.config.js",
     "windows:install:legalAgreements": "node ./windowsService-install.js --config data/legalAgreements.config.js",
     "windows:uninstall": "node ./windowsService-uninstall.js",
     "windows:uninstall:accessibility": "node ./windowsService-uninstall.js --config data/accessibility.config.js",
     "windows:uninstall:csd": "node ./windowsService-uninstall.js --config data/csd.config.js",
+    "windows:uninstall:bylaw": "node ./windowsService-uninstall.js --config data/bylawEnforcement.config.js",
     "windows:uninstall:graffiti": "node ./windowsService-uninstall.js --config data/graffiti.config.js",
     "windows:uninstall:itHelpdesk": "node ./windowsService-uninstall.js --config data/itHelpdesk.config.js",
     "windows:uninstall:legalAgreements": "node ./windowsService-uninstall.js --config data/legalAgreements.config.js"
   },
-  "allowScripts": {
-    "tesseract.js@7.0.0": true,
-    "cypress@16.4.0": true
-  },
-  "overrides": {
-    "cypress-axe": {
-      "cypress": "16.4.0"
-    }
-  },
+  "keywords": [
+    "worktech"
+  ],
   "dependencies": {
     "@cacheable/node-cache": "^3.1.1",
     "@cityssm/authentication-helper": "^1.1.1",
@@ -84,11 +76,12 @@
     "@cityssm/file-to-text": "^0.1.0",
     "@cityssm/fontawesome-free-lists": "^0.1.0",
     "@cityssm/jsbarcode-svg": "^0.2.1",
-    "@cityssm/ms-graph-mail": "^0.3.1",
+    "@cityssm/ms-graph-mail": "^1.0.0",
     "@cityssm/ms-teams-workflow-webhook": "^0.1.1",
     "@cityssm/mssql-multi-pool": "^6.0.0",
     "@cityssm/ntfy-publish": "^1.1.1",
     "@cityssm/scheduled-task": "^1.0.0",
+    "@cityssm/sqlite-session-store": "^0.1.1",
     "@cityssm/to-millis": "^1.0.1",
     "@cityssm/unique-timed-entry-queue": "^0.5.0",
     "@cityssm/utils-datetime": "^1.5.0",
@@ -101,25 +94,25 @@
     "cross-env": "^10.1.0",
     "csrf-csrf": "^4.1.0",
     "debug": "^4.4.3",
-    "dompurify": "^3.5.0",
+    "dompurify": "^3.5.1",
     "echarts": "^6.1.0",
     "ejs": "^7.0.2",
     "exit-hook": "^5.1.0",
     "express": "^5.3.0",
-    "express-rate-limit": "^8.7.5",
+    "express-rate-limit": "^8.7.6",
     "express-session": "^1.19.0",
     "flatpickr": "^4.6.13",
     "http-errors": "^2.0.1",
     "ical-generator": "^11.1.4",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.3.0",
     "leaflet": "^2.0.0-alpha.1",
-    "marked": "^18.4.0",
+    "marked": "^18.4.1",
     "multer": "^2.5.0",
     "node-html-markdown": "^2.0.0",
-    "nodemailer": "^10.6.2",
-    "papaparse": "^5.7.1",
+    "node-schedule": "^2.1.2",
+    "nodemailer": "^10.6.7",
+    "papaparse": "^5.7.2",
     "parse-full-name": "^1.2.7",
-    "session-file-store": "^1.5.0",
     "set-interval-async": "^3.0.6",
     "sharp": "^0.35.6",
     "sortablejs": "^1.15.7"
@@ -134,27 +127,32 @@
     "@types/http-errors": "^2.0.5",
     "@types/leaflet": "^1.9.23",
     "@types/multer": "^2.3.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/node-schedule": "^2.1.8",
     "@types/node-windows": "^0.1.6",
     "@types/nodemailer": "^8.0.2",
-    "@types/papaparse": "^5.5.2",
+    "@types/papaparse": "^5.5.3",
     "@types/parse-full-name": "^1.2.5",
-    "@types/session-file-store": "^1.2.6",
     "@types/simpleheat": "^0.4.3",
     "axe-core": "^4.14.1",
-    "cypress": "^16.4.0",
+    "cypress": "^16.5.1",
     "cypress-axe": "^1.7.0",
     "editorconfig-checker": "^7.0.0",
-    "eslint-config-cityssm": "^62.1.0",
+    "eslint-config-cityssm": "^62.2.0",
     "markdownlint-cli2": "^0.24.2",
     "nodemon": "^3.1.14",
-    "prettier-config-cityssm": "^3.0.0"
+    "prettier-config-cityssm": "^3.0.1"
   },
   "optionalDependencies": {
     "node-windows": "^1.0.0-beta.8"
   },
-  "engines": {
-    "node": ">=24.15.0"
+  "overrides": {
+    "cypress-axe": {
+      "cypress": "16.5.1"
+    }
+  },
+  "allowScripts": {
+    "tesseract.js@7.0.0": true,
+    "cypress@16.5.1": true
   }
 }

@@ -13,8 +13,6 @@ data/attachments/*
 data/backups/*
 !data/backups/README.md
 
-data/sessions/
-
 data/test-attachments/
 
 node_modules/
@@ -23,6 +21,8 @@ data/config.*
 data/*.config.*
 !data/githubActions.config.*
 data/session-secret*.txt
+
+data/sessions-*.db*
 
 public/images-custom/*
 

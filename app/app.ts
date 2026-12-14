@@ -19,7 +19,7 @@ import express from 'express'
 import rateLimit from 'express-rate-limit'
 import session from 'express-session'
 import createError, { type HttpError } from 'http-errors'
-import FileStore from 'session-file-store'
+import { SqliteSessionStore } from '@cityssm/sqlite-session-store'
 
 import { DEBUG_NAMESPACE, PROCESS_ID_MAX_DIGITS } from '../debug.config.js'
 import * as permissionHandlers from '../handlers/permissions.js'
@@ -37,6 +37,7 @@ import routerShifts from '../routes/shifts.js'
 import routerTimesheets from '../routes/timesheets.js'
 import routerWorkOrders from '../routes/workOrders.js'
 import { getSessionSecret } from '../helpers/session.helpers.js'
+import path from 'node:path'
 
 const debug = Debug(
   `${DEBUG_NAMESPACE}:app:${process.pid.toString().padEnd(PROCESS_ID_MAX_DIGITS)}`
@@ -183,7 +184,12 @@ app
  * SESSION MANAGEMENT
  */
 
-const FileStoreSession = FileStore(session)
+const sqliteSessionStore = new SqliteSessionStore({
+  databaseFilePath: path.join(
+    'data',
+    `sessions-${configFunctions.getConfigProperty('application.instance')}.db`
+  )
+})
 
 // Initialize session
 app.use(
@@ -195,13 +201,7 @@ app.use(
       sameSite: 'strict'
     },
     secret: getSessionSecret(),
-    store: new FileStoreSession({
-      logFn: Debug(
-        `${DEBUG_NAMESPACE}:session:${process.pid.toString().padEnd(PROCESS_ID_MAX_DIGITS)}`
-      ),
-      path: `./data/sessions/${configFunctions.getConfigProperty('application.instance')}`,
-      retries: 20
-    }),
+    store: sqliteSessionStore,
 
     resave: true,
     rolling: true,

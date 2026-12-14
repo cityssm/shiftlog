@@ -11,7 +11,7 @@ import express from 'express';
 import rateLimit from 'express-rate-limit';
 import session from 'express-session';
 import createError from 'http-errors';
-import FileStore from 'session-file-store';
+import { SqliteSessionStore } from '@cityssm/sqlite-session-store';
 import { DEBUG_NAMESPACE, PROCESS_ID_MAX_DIGITS } from '../debug.config.js';
 import * as permissionHandlers from '../handlers/permissions.js';
 import { getSafeRedirectUrl } from '../helpers/authentication.helpers.js';
@@ -28,6 +28,7 @@ import routerShifts from '../routes/shifts.js';
 import routerTimesheets from '../routes/timesheets.js';
 import routerWorkOrders from '../routes/workOrders.js';
 import { getSessionSecret } from '../helpers/session.helpers.js';
+import path from 'node:path';
 const debug = Debug(`${DEBUG_NAMESPACE}:app:${process.pid.toString().padEnd(PROCESS_ID_MAX_DIGITS)}`);
 const sessionCookieName = `${configFunctions.getConfigProperty('session.cookieName')}-${configFunctions.getConfigProperty('application.instance')}`;
 function hasSession(request) {
@@ -93,7 +94,9 @@ app
     .use(`${urlPrefix}/lib/leaflet`, express.static('node_modules/leaflet/dist'))
     .use(`${urlPrefix}/lib/marked`, express.static('node_modules/marked/lib'))
     .use(`${urlPrefix}/lib/sortablejs`, express.static('node_modules/sortablejs'));
-const FileStoreSession = FileStore(session);
+const sqliteSessionStore = new SqliteSessionStore({
+    databaseFilePath: path.join('data', `sessions-${configFunctions.getConfigProperty('application.instance')}.db`)
+});
 app.use(session({
     name: sessionCookieName,
     cookie: {
@@ -101,11 +104,7 @@ app.use(session({
         sameSite: 'strict'
     },
     secret: getSessionSecret(),
-    store: new FileStoreSession({
-        logFn: Debug(`${DEBUG_NAMESPACE}:session:${process.pid.toString().padEnd(PROCESS_ID_MAX_DIGITS)}`),
-        path: `./data/sessions/${configFunctions.getConfigProperty('application.instance')}`,
-        retries: 20
-    }),
+    store: sqliteSessionStore,
     resave: true,
     rolling: true,
     saveUninitialized: false
