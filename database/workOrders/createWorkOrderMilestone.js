@@ -1,3 +1,4 @@
+import { getConfigProperty } from '../../helpers/config.helpers.js';
 import { getShiftLogConnectionPool } from '../../helpers/database.helpers.js';
 import getWorkOrder from './getWorkOrder.js';
 export default async function createWorkOrderMilestone(form, userName) {
@@ -21,6 +22,7 @@ export default async function createWorkOrderMilestone(form, userName) {
     const nextOrderNumber = orderResult.recordset[0].nextOrderNumber;
     const result = await pool
         .request()
+        .input('instance', getConfigProperty('application.instance'))
         .input('workOrderId', form.workOrderId)
         .input('milestoneTitle', form.milestoneTitle)
         .input('milestoneDescription', form.milestoneDescription ?? '')
@@ -56,7 +58,16 @@ export default async function createWorkOrderMilestone(form, userName) {
           @workOrderId,
           @milestoneTitle,
           @milestoneDescription,
-          @milestoneTypeDataListItemId,
+          (
+            SELECT
+              dataListItemId
+            FROM
+              ShiftLog.DataListItems
+            WHERE
+              dataListItemId = @milestoneTypeDataListItemId
+              AND instance = @instance
+              AND dataListKey = 'milestoneTypes'
+          ),
           @milestoneDueDateTime,
           @milestoneCompleteDateTime,
           @assignedToId,

@@ -28,7 +28,7 @@ declare const Sortable: {
 interface WorkOrderTypeDefaultMilestone {
   milestoneTitle: string
   milestoneDescription: string
-  milestoneTypeDataListItem?: string
+  milestoneTypeDataListItem?: string | null
   milestoneTypeDataListItemId?: number | null
   dueDays?: number | null
   orderNumber: number
@@ -424,7 +424,7 @@ declare const exports: {
           title = '',
           description = '',
           milestoneTypeDataListItemId: number | null | undefined = null,
-          milestoneTypeDataListItem: string | undefined = undefined,
+          milestoneTypeDataListItem: string | null | undefined = undefined,
           dueDays: number | null | undefined = null,
           orderNumber = 0
         ): void {

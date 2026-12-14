@@ -383,7 +383,7 @@ export interface WorkOrderTypeDefaultMilestone {
   dueDays?: number | null
   milestoneDescription: string
   milestoneTitle: string
-  milestoneTypeDataListItem?: string
+  milestoneTypeDataListItem?: string | null
   milestoneTypeDataListItemId?: number | null
   orderNumber: number
   workOrderTypeId: number
@@ -501,7 +501,7 @@ export interface WorkOrderMilestone extends BaseRecord {
 
   milestoneTitle: string
   milestoneDescription: string
-  milestoneTypeDataListItem?: string
+  milestoneTypeDataListItem?: string | null
   milestoneTypeDataListItemId?: number | null
 
   milestoneDueDateTime?: Date | string | null

@@ -38,6 +38,8 @@ export default async function getWorkOrderMilestones(
         ShiftLog.WorkOrderMilestones m
         LEFT JOIN ShiftLog.DataListItems dli
           ON m.milestoneTypeDataListItemId = dli.dataListItemId
+          AND dli.instance = @instance
+          AND dli.dataListKey = 'milestoneTypes'
         LEFT JOIN ShiftLog.AssignedTo a ON m.assignedToId = a.assignedToId
       WHERE
         m.workOrderId = @workOrderId

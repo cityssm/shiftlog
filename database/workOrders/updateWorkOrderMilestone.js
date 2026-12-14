@@ -25,7 +25,16 @@ export default async function updateWorkOrderMilestone(form, userName) {
       SET
         milestoneTitle = @milestoneTitle,
         milestoneDescription = @milestoneDescription,
-        milestoneTypeDataListItemId = @milestoneTypeDataListItemId,
+        milestoneTypeDataListItemId = (
+          SELECT
+            dataListItemId
+          FROM
+            ShiftLog.DataListItems
+          WHERE
+            dataListItemId = @milestoneTypeDataListItemId
+            AND instance = @instance
+            AND dataListKey = 'milestoneTypes'
+        ),
         milestoneDueDateTime = @milestoneDueDateTime,
         milestoneCompleteDateTime = @milestoneCompleteDateTime,
         assignedToId = @assignedToId,
