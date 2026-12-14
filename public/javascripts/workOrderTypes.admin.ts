@@ -28,6 +28,7 @@ declare const Sortable: {
 interface WorkOrderTypeDefaultMilestone {
   milestoneTitle: string
   milestoneDescription: string
+  milestoneTypeDataListItem?: string
   milestoneTypeDataListItemId?: number | null
   dueDays?: number | null
   orderNumber: number
@@ -423,6 +424,7 @@ declare const exports: {
           title = '',
           description = '',
           milestoneTypeDataListItemId: number | null | undefined = null,
+          milestoneTypeDataListItem: string | undefined = undefined,
           dueDays: number | null | undefined = null,
           orderNumber = 0
         ): void {
@@ -512,6 +514,21 @@ declare const exports: {
               milestoneType.dataListItemId === milestoneTypeDataListItemId
             milestoneTypeSelect.append(optionElement)
           }
+          if (
+            milestoneTypeDataListItemId !== null &&
+            milestoneTypeDataListItemId !== undefined &&
+            !exports.workOrderMilestoneTypes.some(
+              (milestoneType) =>
+                milestoneType.dataListItemId === milestoneTypeDataListItemId
+            )
+          ) {
+            const unavailableOption = document.createElement('option')
+            unavailableOption.value = milestoneTypeDataListItemId.toString()
+            unavailableOption.textContent =
+              milestoneTypeDataListItem ?? '(Unavailable Type)'
+            unavailableOption.selected = true
+            milestoneTypeSelect.append(unavailableOption)
+          }
 
           // Add remove button event
           milestoneElement
@@ -531,6 +548,7 @@ declare const exports: {
             milestone.milestoneTitle,
             milestone.milestoneDescription,
             milestone.milestoneTypeDataListItemId,
+            milestone.milestoneTypeDataListItem,
             milestone.dueDays,
             index
           )
@@ -560,7 +578,7 @@ declare const exports: {
               defaultMilestonesContainer.querySelectorAll(
                 '.milestone-item'
               ).length
-            addMilestoneItem('', '', null, null, currentCount)
+            addMilestoneItem('', '', null, undefined, null, currentCount)
             renderDefaultMilestones()
           })
       },

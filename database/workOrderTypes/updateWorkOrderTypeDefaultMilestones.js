@@ -18,6 +18,7 @@ export default async function updateWorkOrderTypeDefaultMilestones(workOrderType
                 .input('workOrderTypeId', workOrderTypeId)
                 .input('milestoneTitle', trimmedTitle)
                 .input('milestoneDescription', trimmedDescription)
+                .input('milestoneTypeDataListItemId', milestone.milestoneTypeDataListItemId ?? null)
                 .input('dueDays', milestone.dueDays ?? null)
                 .input('orderNumber', milestone.orderNumber)
                 .query(`
@@ -26,6 +27,7 @@ export default async function updateWorkOrderTypeDefaultMilestones(workOrderType
               workOrderTypeId,
               milestoneTitle,
               milestoneDescription,
+              milestoneTypeDataListItemId,
               dueDays,
               orderNumber
             )
@@ -34,6 +36,7 @@ export default async function updateWorkOrderTypeDefaultMilestones(workOrderType
               @workOrderTypeId,
               @milestoneTitle,
               @milestoneDescription,
+              @milestoneTypeDataListItemId,
               @dueDays,
               @orderNumber
             )

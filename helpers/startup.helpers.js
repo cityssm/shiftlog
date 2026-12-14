@@ -5,6 +5,7 @@ import { DEBUG_NAMESPACE } from '../debug.config.js';
 const debug = Debug(`${DEBUG_NAMESPACE}:startup`);
 export const REQUIRED_SYSTEM_LISTS = {
     equipmentTypes: 'Equipment Types',
+    milestoneTypes: 'Work Orders - Milestone Types',
     workOrderPriorities: 'Work Orders - Priorities',
     workOrderStatuses: 'Work Orders - Statuses',
     adhocTaskTypes: 'Adhoc Task Types',

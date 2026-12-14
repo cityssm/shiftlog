@@ -8,6 +8,10 @@ export default async function updateWorkOrderMilestone(form, userName) {
         .input('workOrderMilestoneId', form.workOrderMilestoneId)
         .input('milestoneTitle', form.milestoneTitle)
         .input('milestoneDescription', form.milestoneDescription ?? '')
+        .input('milestoneTypeDataListItemId', form.milestoneTypeDataListItemId === '' ||
+        form.milestoneTypeDataListItemId === undefined
+        ? null
+        : form.milestoneTypeDataListItemId)
         .input('milestoneDueDateTime', form.milestoneDueDateTimeString
         ? new Date(form.milestoneDueDateTimeString)
         : null)
@@ -21,6 +25,7 @@ export default async function updateWorkOrderMilestone(form, userName) {
       SET
         milestoneTitle = @milestoneTitle,
         milestoneDescription = @milestoneDescription,
+        milestoneTypeDataListItemId = @milestoneTypeDataListItemId,
         milestoneDueDateTime = @milestoneDueDateTime,
         milestoneCompleteDateTime = @milestoneCompleteDateTime,
         assignedToId = @assignedToId,

@@ -12,6 +12,8 @@ export default async function getWorkOrderMilestones(workOrderId) {
         m.workOrderId,
         m.milestoneTitle,
         m.milestoneDescription,
+        m.milestoneTypeDataListItemId,
+        dli.dataListItem AS milestoneTypeDataListItem,
         m.milestoneDueDateTime,
         m.milestoneCompleteDateTime,
         m.assignedToId,
@@ -24,6 +26,8 @@ export default async function getWorkOrderMilestones(workOrderId) {
         m.recordUpdate_dateTime
       FROM
         ShiftLog.WorkOrderMilestones m
+        LEFT JOIN ShiftLog.DataListItems dli
+          ON m.milestoneTypeDataListItemId = dli.dataListItemId
         LEFT JOIN ShiftLog.AssignedTo a ON m.assignedToId = a.assignedToId
       WHERE
         m.workOrderId = @workOrderId
