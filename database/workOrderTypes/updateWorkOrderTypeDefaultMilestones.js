@@ -1,8 +1,10 @@
+import { getConfigProperty } from '../../helpers/config.helpers.js';
 import { getShiftLogConnectionPool } from '../../helpers/database.helpers.js';
 export default async function updateWorkOrderTypeDefaultMilestones(workOrderTypeId, defaultMilestones) {
     const pool = await getShiftLogConnectionPool();
     await pool
         .request()
+        .input('instance', getConfigProperty('application.instance'))
         .input('workOrderTypeId', workOrderTypeId)
         .query(`
       DELETE FROM ShiftLog.WorkOrderTypeMilestones
@@ -18,6 +20,7 @@ export default async function updateWorkOrderTypeDefaultMilestones(workOrderType
                 .input('workOrderTypeId', workOrderTypeId)
                 .input('milestoneTitle', trimmedTitle)
                 .input('milestoneDescription', trimmedDescription)
+                .input('milestoneTypeDataListItemId', milestone.milestoneTypeDataListItemId ?? null)
                 .input('dueDays', milestone.dueDays ?? null)
                 .input('orderNumber', milestone.orderNumber)
                 .query(`
@@ -26,6 +29,7 @@ export default async function updateWorkOrderTypeDefaultMilestones(workOrderType
               workOrderTypeId,
               milestoneTitle,
               milestoneDescription,
+              milestoneTypeDataListItemId,
               dueDays,
               orderNumber
             )
@@ -34,6 +38,16 @@ export default async function updateWorkOrderTypeDefaultMilestones(workOrderType
               @workOrderTypeId,
               @milestoneTitle,
               @milestoneDescription,
+              (
+                SELECT
+                  dataListItemId
+                FROM
+                  ShiftLog.DataListItems
+                WHERE
+                  dataListItemId = @milestoneTypeDataListItemId
+                  AND instance = @instance
+                  AND dataListKey = 'milestoneTypes'
+              ),
               @dueDays,
               @orderNumber
             )

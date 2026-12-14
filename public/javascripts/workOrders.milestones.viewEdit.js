@@ -70,6 +70,7 @@
             ${isComplete ? '<span class="icon has-text-success"><i class="fa-solid fa-check-circle"></i></span> ' : ''}
             ${isOverdue ? '<span class="icon has-text-danger"><i class="fa-solid fa-exclamation-circle"></i></span> ' : ''}
             <strong>${cityssm.escapeHTML(milestone.milestoneTitle)}</strong>
+            ${milestone.milestoneTypeDataListItem ? ` <span class="tag is-info is-light">${cityssm.escapeHTML(milestone.milestoneTypeDataListItem)}</span>` : ''}
           </div>
           ${milestone.milestoneDescription
                 ? `
@@ -186,6 +187,27 @@
             selectElement.append(optionElement);
         }
     }
+    function populateMilestoneTypeSelect(selectElement, milestone) {
+        for (const milestoneType of exports.workOrderMilestoneTypes) {
+            const optionElement = document.createElement('option');
+            optionElement.value = milestoneType.dataListItemId.toString();
+            optionElement.textContent = milestoneType.dataListItem;
+            selectElement.append(optionElement);
+        }
+        if (milestone?.milestoneTypeDataListItemId !== null &&
+            milestone?.milestoneTypeDataListItemId !== undefined) {
+            const currentTypeId = milestone.milestoneTypeDataListItemId.toString();
+            if (!exports.workOrderMilestoneTypes.some((milestoneType) => milestoneType.dataListItemId ===
+                milestone.milestoneTypeDataListItemId)) {
+                const currentOption = document.createElement('option');
+                currentOption.value = currentTypeId;
+                currentOption.textContent =
+                    milestone.milestoneTypeDataListItem ?? '(Unavailable Type)';
+                selectElement.append(currentOption);
+            }
+            selectElement.value = currentTypeId;
+        }
+    }
     function showAddMilestoneModal() {
         let closeModalFunction;
         function doAddMilestone(submitEvent) {
@@ -209,6 +231,7 @@
             onshow(modalElement) {
                 exports.shiftLog.setUnsavedChanges('modal');
                 modalElement.querySelector('#addWorkOrderMilestone--workOrderId').value = workOrderId;
+                populateMilestoneTypeSelect(modalElement.querySelector('#addWorkOrderMilestone--milestoneTypeDataListItemId'));
                 const assignedToSelect = modalElement.querySelector('#addWorkOrderMilestone--assignedToId');
                 populateAssignedToSelect(assignedToSelect);
                 if (exports.workOrderAssignedToId !== null) {
@@ -266,6 +289,7 @@
                 modalElement.querySelector('#editWorkOrderMilestone--workOrderMilestoneId').value = milestone.workOrderMilestoneId.toString();
                 modalElement.querySelector('#editWorkOrderMilestone--milestoneTitle').value = milestone.milestoneTitle;
                 modalElement.querySelector('#editWorkOrderMilestone--milestoneDescription').value = milestone.milestoneDescription;
+                populateMilestoneTypeSelect(modalElement.querySelector('#editWorkOrderMilestone--milestoneTypeDataListItemId'), milestone);
                 const dueDateInput = modalElement.querySelector('#editWorkOrderMilestone--milestoneDueDateTimeString');
                 flatpickr(dueDateInput, {
                     ...dateTimePickerOptions,
@@ -341,7 +365,8 @@
                                         .slice(0, 16)
                                 : '',
                             milestoneCompleteDateTimeString: completeDateTimeString,
-                            assignedToId: milestone.assignedToId ?? ''
+                            assignedToId: milestone.assignedToId ?? '',
+                            milestoneTypeDataListItemId: milestone.milestoneTypeDataListItemId ?? ''
                         }, (rawResponseJSON) => {
                             const responseJSON = rawResponseJSON;
                             if (responseJSON.success) {

@@ -239,6 +239,10 @@ export default async function createWorkOrder(
       .input('workOrderId', workOrderId)
       .input('milestoneTitle', defaultMilestone.milestoneTitle)
       .input('milestoneDescription', defaultMilestone.milestoneDescription)
+      .input(
+        'milestoneTypeDataListItemId',
+        defaultMilestone.milestoneTypeDataListItemId ?? null
+      )
       .input('milestoneDueDateTime', milestoneDueDateTime)
       .input('orderNumber', defaultMilestone.orderNumber)
       .input('userName', user.userName)
@@ -248,6 +252,7 @@ export default async function createWorkOrder(
             workOrderId,
             milestoneTitle,
             milestoneDescription,
+            milestoneTypeDataListItemId,
             milestoneDueDateTime,
             orderNumber,
             recordCreate_userName,
@@ -258,6 +263,7 @@ export default async function createWorkOrder(
             @workOrderId,
             @milestoneTitle,
             @milestoneDescription,
+            @milestoneTypeDataListItemId,
             @milestoneDueDateTime,
             @orderNumber,
             @userName,

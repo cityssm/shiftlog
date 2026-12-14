@@ -1,11 +1,13 @@
 /* eslint-disable no-secrets/no-secrets */
 
+import { getConfigProperty } from '../../helpers/config.helpers.js'
 import { getShiftLogConnectionPool } from '../../helpers/database.helpers.js'
 
 export interface DefaultMilestoneUpdate {
   dueDays?: number | null
   milestoneDescription: string
   milestoneTitle: string
+  milestoneTypeDataListItemId?: number | null
   orderNumber: number
 }
 
@@ -18,6 +20,7 @@ export default async function updateWorkOrderTypeDefaultMilestones(
   // Delete existing default milestones
   await pool
     .request()
+    .input('instance', getConfigProperty('application.instance'))
     .input('workOrderTypeId', workOrderTypeId)
     .query(/* sql */ `
       DELETE FROM ShiftLog.WorkOrderTypeMilestones
@@ -37,6 +40,10 @@ export default async function updateWorkOrderTypeDefaultMilestones(
         .input('workOrderTypeId', workOrderTypeId)
         .input('milestoneTitle', trimmedTitle)
         .input('milestoneDescription', trimmedDescription)
+        .input(
+          'milestoneTypeDataListItemId',
+          milestone.milestoneTypeDataListItemId ?? null
+        )
         .input('dueDays', milestone.dueDays ?? null)
         .input('orderNumber', milestone.orderNumber)
         .query(/* sql */ `
@@ -45,6 +52,7 @@ export default async function updateWorkOrderTypeDefaultMilestones(
               workOrderTypeId,
               milestoneTitle,
               milestoneDescription,
+              milestoneTypeDataListItemId,
               dueDays,
               orderNumber
             )
@@ -53,6 +61,16 @@ export default async function updateWorkOrderTypeDefaultMilestones(
               @workOrderTypeId,
               @milestoneTitle,
               @milestoneDescription,
+              (
+                SELECT
+                  dataListItemId
+                FROM
+                  ShiftLog.DataListItems
+                WHERE
+                  dataListItemId = @milestoneTypeDataListItemId
+                  AND instance = @instance
+                  AND dataListKey = 'milestoneTypes'
+              ),
               @dueDays,
               @orderNumber
             )

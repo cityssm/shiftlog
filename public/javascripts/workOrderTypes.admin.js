@@ -149,12 +149,16 @@
                 const titleInput = item.querySelector('.milestone-title');
                 const descriptionInput = item.querySelector('.milestone-description');
                 const dueDaysInput = item.querySelector('.milestone-due-days');
+                const milestoneTypeSelect = item.querySelector('.milestone-type');
                 const title = titleInput.value.trim();
                 if (title !== '') {
                     const dueDaysValue = dueDaysInput.value.trim();
                     milestones.push({
                         milestoneTitle: title,
                         milestoneDescription: descriptionInput.value.trim(),
+                        milestoneTypeDataListItemId: milestoneTypeSelect.value === ''
+                            ? null
+                            : Number.parseInt(milestoneTypeSelect.value, 10),
                         dueDays: dueDaysValue === '' ? null : Number.parseInt(dueDaysValue, 10),
                         orderNumber: index
                     });
@@ -244,7 +248,7 @@
                             '<p class="has-text-grey is-size-7 mb-2">No default milestones. Click "Add Milestone" to create one.</p>';
                     }
                 }
-                function addMilestoneItem(title = '', description = '', dueDays = null, orderNumber = 0) {
+                function addMilestoneItem(title = '', description = '', milestoneTypeDataListItemId = null, milestoneTypeDataListItem = undefined, dueDays = null, orderNumber = 0) {
                     const milestoneElement = document.createElement('div');
                     milestoneElement.className = 'milestone-item box p-3 mb-2';
                     milestoneElement.dataset.orderNumber = orderNumber.toString();
@@ -277,6 +281,16 @@
                     >${cityssm.escapeHTML(description)}</textarea>
                   </div>
                 </div>
+                <div class="field mb-2">
+                  <label class="label is-size-7">Milestone Type (Optional)</label>
+                  <div class="control">
+                    <div class="select is-small is-fullwidth">
+                      <select class="milestone-type">
+                        <option value="">(Not Set)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
                 <div class="field mb-0">
                   <label class="label is-size-7">Days Until Due (Optional)</label>
                   <div class="control">
@@ -307,6 +321,25 @@
               </button>
             </div>
           `;
+                    const milestoneTypeSelect = milestoneElement.querySelector('.milestone-type');
+                    for (const milestoneType of exports.workOrderMilestoneTypes) {
+                        const optionElement = document.createElement('option');
+                        optionElement.value = milestoneType.dataListItemId.toString();
+                        optionElement.textContent = milestoneType.dataListItem;
+                        optionElement.selected =
+                            milestoneType.dataListItemId === milestoneTypeDataListItemId;
+                        milestoneTypeSelect.append(optionElement);
+                    }
+                    if (milestoneTypeDataListItemId !== null &&
+                        milestoneTypeDataListItemId !== undefined &&
+                        !exports.workOrderMilestoneTypes.some((milestoneType) => milestoneType.dataListItemId === milestoneTypeDataListItemId)) {
+                        const unavailableOption = document.createElement('option');
+                        unavailableOption.value = milestoneTypeDataListItemId.toString();
+                        unavailableOption.textContent =
+                            milestoneTypeDataListItem ?? '(Unavailable Type)';
+                        unavailableOption.selected = true;
+                        milestoneTypeSelect.append(unavailableOption);
+                    }
                     milestoneElement
                         .querySelector('.remove-milestone-button')
                         ?.addEventListener('click', () => {
@@ -317,7 +350,7 @@
                 }
                 defaultMilestonesContainer.innerHTML = '';
                 for (const [index, milestone] of currentDefaultMilestones.entries()) {
-                    addMilestoneItem(milestone.milestoneTitle, milestone.milestoneDescription, milestone.dueDays, index);
+                    addMilestoneItem(milestone.milestoneTitle, milestone.milestoneDescription, milestone.milestoneTypeDataListItemId, milestone.milestoneTypeDataListItem, milestone.dueDays, index);
                 }
                 renderDefaultMilestones();
                 Sortable.create(defaultMilestonesContainer, {
@@ -334,7 +367,7 @@
                     .querySelector('#editWorkOrderType--addMilestoneButton')
                     ?.addEventListener('click', () => {
                     const currentCount = defaultMilestonesContainer.querySelectorAll('.milestone-item').length;
-                    addMilestoneItem('', '', null, currentCount);
+                    addMilestoneItem('', '', null, undefined, null, currentCount);
                     renderDefaultMilestones();
                 });
             },
