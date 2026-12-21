@@ -135,7 +135,7 @@
     "@types/parse-full-name": "^1.2.5",
     "@types/simpleheat": "^0.4.3",
     "axe-core": "^4.14.1",
-    "cypress": "^16.5.1",
+    "cypress": "^16.6.0",
     "cypress-axe": "^1.7.0",
     "editorconfig-checker": "^7.0.0",
     "eslint-config-cityssm": "^62.2.0",
