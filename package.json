@@ -106,7 +106,7 @@
     "ical-generator": "^11.1.4",
     "jsdom": "^31.3.0",
     "leaflet": "^2.0.0-alpha.1",
-    "marked": "^18.4.1",
+    "marked": "^18.4.2",
     "multer": "^2.5.0",
     "node-html-markdown": "^2.0.0",
     "node-schedule": "^2.1.2",
