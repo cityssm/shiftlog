@@ -1,4 +1,4 @@
-import Debug from 'debug'
+import { debuglog } from 'node:util'
 
 import { DEBUG_NAMESPACE } from '../../debug.config.js'
 import { getConfigProperty } from '../../helpers/config.helpers.js'
@@ -8,7 +8,7 @@ import type { Location } from '../../types/record.types.js'
 
 import getLocationByAddress1 from './getLocationByAddress1.js'
 
-const debug = Debug(
+const debug = debuglog(
   `${DEBUG_NAMESPACE}:database:locations:addOrUpdateSyncedLocation`
 )
 

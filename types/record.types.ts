@@ -1,9 +1,10 @@
-/* eslint-disable sonarjs/use-type-alias */
+/* eslint-disable unicorn/no-null */
+/* eslint-disable max-lines */
 
 import type { SettingKey } from './setting.types.js'
 import type { UserSettingKey } from './user.types.js'
 
-export interface BaseRecord {
+export type BaseRecord = {
   recordCreate_dateTime?: Date
   recordCreate_userName?: string
 
@@ -14,13 +15,13 @@ export interface BaseRecord {
   recordDelete_userName?: string | null
 }
 
-export interface SyncRecord extends BaseRecord {
+export type SyncRecord = BaseRecord & {
   recordSync_isSynced: boolean
   recordSync_source?: string | null
   recordSync_dateTime?: Date | null
 }
 
-export interface Setting {
+export type Setting = {
   settingKey: SettingKey
 
   previousSettingValue: string | null
@@ -29,7 +30,7 @@ export interface Setting {
   recordUpdate_timeMillis: number
 }
 
-export interface DatabaseUser extends BaseRecord {
+export type DatabaseUser = BaseRecord & {
   userName: string
 
   emailAddress?: string | null
@@ -56,7 +57,7 @@ export interface DatabaseUser extends BaseRecord {
   userSettings?: Partial<Record<UserSettingKey, string>>
 }
 
-export interface ApiAuditLog {
+export type ApiAuditLog = {
   auditLogId: number
   userName?: string | null
   apiKey?: string | null
@@ -70,7 +71,7 @@ export interface ApiAuditLog {
   errorMessage?: string | null
 }
 
-export interface UserGroup extends BaseRecord {
+export type UserGroup = BaseRecord & {
   userGroupId: number
   userGroupName: string
 
@@ -78,14 +79,14 @@ export interface UserGroup extends BaseRecord {
   members?: string[]
 }
 
-export interface DataList {
+export type DataList = {
   dataListKey: string
   dataListName: string
   isSystemList: boolean
   items?: DataListItem[]
 }
 
-export interface DataListItem extends BaseRecord {
+export type DataListItem = BaseRecord & {
   colorHex: string
   dataListItem: string
   dataListItemId: number
@@ -98,7 +99,7 @@ export interface DataListItem extends BaseRecord {
   userGroupName?: string
 }
 
-export interface Equipment extends SyncRecord {
+export type Equipment = SyncRecord & {
   equipmentNumber: string
 
   equipmentName: string
@@ -114,7 +115,7 @@ export interface Equipment extends SyncRecord {
   userGroupName?: string
 }
 
-export interface AssignedTo extends BaseRecord {
+export type AssignedTo = BaseRecord & {
   assignedToEmailAddress?: string
   assignedToId: number
   assignedToName: string
@@ -123,7 +124,7 @@ export interface AssignedTo extends BaseRecord {
   userGroupName?: string
 }
 
-export interface Location extends SyncRecord {
+export type Location = SyncRecord & {
   locationId: number
 
   latitude?: number | null
@@ -134,7 +135,7 @@ export interface Location extends SyncRecord {
   cityProvince: string
 }
 
-export interface Employee extends SyncRecord {
+export type Employee = SyncRecord & {
   employeeNumber: string
   firstName: string
   lastName: string
@@ -149,18 +150,18 @@ export interface Employee extends SyncRecord {
   userGroupId?: number | null
 }
 
-export interface Tag extends BaseRecord {
+export type Tag = BaseRecord & {
   tagName: string
   tagBackgroundColor: string
   tagTextColor: string
 }
 
-export interface TagAlias extends BaseRecord {
+export type TagAlias = BaseRecord & {
   tagNameAlias: string
   tagName: string
 }
 
-export interface NoteType extends BaseRecord {
+export type NoteType = BaseRecord & {
   noteTypeId: number
   noteType: string
   userGroupId?: number | null
@@ -170,7 +171,7 @@ export interface NoteType extends BaseRecord {
   isAvailableTimesheets: boolean
 }
 
-export interface NoteTypeField extends BaseRecord {
+export type NoteTypeField = BaseRecord & {
   noteTypeFieldId: number
   noteTypeId: number
   fieldLabel: string
@@ -186,7 +187,7 @@ export interface NoteTypeField extends BaseRecord {
   orderNumber: number
 }
 
-export interface Crew extends BaseRecord {
+export type Crew = BaseRecord & {
   crewId: number
   crewName: string
   userGroupId?: number | null
@@ -195,14 +196,14 @@ export interface Crew extends BaseRecord {
   memberCount?: number
 }
 
-export interface CrewMember {
+export type CrewMember = {
   crewId: number
   employeeNumber: string
   firstName?: string
   lastName?: string
 }
 
-export interface CrewEquipment {
+export type CrewEquipment = {
   crewId: number
   equipmentNumber: string
   equipmentName?: string
@@ -215,7 +216,7 @@ export interface CrewEquipment {
   employeeListName?: string
 }
 
-export interface EmployeeList extends BaseRecord {
+export type EmployeeList = BaseRecord & {
   employeeListId: number
   employeeListName: string
   userGroupId?: number | null
@@ -224,7 +225,7 @@ export interface EmployeeList extends BaseRecord {
   memberCount?: number
 }
 
-export interface EmployeeListMember {
+export type EmployeeListMember = {
   employeeListId: number
   employeeNumber: string
   firstName?: string
@@ -235,7 +236,7 @@ export interface EmployeeListMember {
 
 // Shifts
 
-export interface Shift extends BaseRecord {
+export type Shift = BaseRecord & {
   shiftId: number
 
   shiftDate: Date | string
@@ -264,7 +265,7 @@ export interface Shift extends BaseRecord {
   workOrdersCount?: number
 }
 
-export interface ShiftCrew {
+export type ShiftCrew = {
   shiftId: number
 
   crewId: number
@@ -273,7 +274,7 @@ export interface ShiftCrew {
   userGroupId?: number | null
 }
 
-export interface ShiftEmployee {
+export type ShiftEmployee = {
   shiftId: number
 
   employeeNumber: string
@@ -286,7 +287,7 @@ export interface ShiftEmployee {
   userGroupId?: number | null
 }
 
-export interface ShiftEquipment {
+export type ShiftEquipment = {
   shiftId: number
 
   equipmentNumber: string
@@ -303,7 +304,7 @@ export interface ShiftEquipment {
 
 // Timesheets
 
-export interface Timesheet extends BaseRecord {
+export type Timesheet = BaseRecord & {
   timesheetId: number
 
   supervisorEmployeeNumber: string
@@ -332,7 +333,7 @@ export interface Timesheet extends BaseRecord {
   equipmentEntered_userName?: string | null
 }
 
-export interface TimesheetColumn {
+export type TimesheetColumn = {
   timesheetColumnId: number
   timesheetId: number
   columnTitle: string
@@ -344,7 +345,7 @@ export interface TimesheetColumn {
   orderNumber: number
 }
 
-export interface TimesheetRow {
+export type TimesheetRow = {
   timesheetRowId: number
   timesheetId: number
   rowTitle: string
@@ -365,7 +366,7 @@ export interface TimesheetRow {
   userGroupId?: number | null
 }
 
-export interface TimesheetCell {
+export type TimesheetCell = {
   timesheetColumnId: number
   timesheetRowId: number
 
@@ -379,7 +380,7 @@ export interface TimesheetCell {
 
 // Work Order Types
 
-export interface WorkOrderTypeDefaultMilestone {
+export type WorkOrderTypeDefaultMilestone = {
   dueDays?: number | null
   milestoneDescription: string
   milestoneTitle: string
@@ -387,7 +388,7 @@ export interface WorkOrderTypeDefaultMilestone {
   workOrderTypeId: number
 }
 
-export interface WorkOrderType extends BaseRecord {
+export type WorkOrderType = BaseRecord & {
   defaultMilestones?: WorkOrderTypeDefaultMilestone[]
   dueDays?: number | null
   moreInfoFormNames?: string[]
@@ -401,7 +402,7 @@ export interface WorkOrderType extends BaseRecord {
 
 // Work Orders
 
-export interface WorkOrder extends BaseRecord {
+export type WorkOrder = BaseRecord & {
   workOrderId: number
 
   workOrderNumber: string
@@ -473,7 +474,7 @@ export interface WorkOrder extends BaseRecord {
   lastUpdate_userName?: string
 }
 
-export interface WorkOrderTag {
+export type WorkOrderTag = {
   workOrderId: number
 
   tagName: string
@@ -482,7 +483,7 @@ export interface WorkOrderTag {
   tagTextColor?: string
 }
 
-export interface WorkOrderSubscriber {
+export type WorkOrderSubscriber = {
   workOrderId: number
   subscriberSequence: number
   subscriberEmailAddress: string
@@ -493,7 +494,7 @@ export interface WorkOrderSubscriber {
   phoneNumberAlternate?: string | null
 }
 
-export interface WorkOrderMilestone extends BaseRecord {
+export type WorkOrderMilestone = BaseRecord & {
   workOrderMilestoneId: number
   workOrderId: number
 
@@ -509,7 +510,7 @@ export interface WorkOrderMilestone extends BaseRecord {
   orderNumber: number
 }
 
-export interface WorkOrderCost extends BaseRecord {
+export type WorkOrderCost = BaseRecord & {
   workOrderCostId: number
   workOrderId: number
 
@@ -517,7 +518,7 @@ export interface WorkOrderCost extends BaseRecord {
   costDescription: string
 }
 
-export interface WorkOrderEquipment extends BaseRecord {
+export type WorkOrderEquipment = BaseRecord & {
   workOrderId: number
 
   equipmentNumber: string
@@ -532,7 +533,7 @@ export interface WorkOrderEquipment extends BaseRecord {
   userGroupId?: number | null
 }
 
-export interface WorkOrderAttachment extends BaseRecord {
+export type WorkOrderAttachment = BaseRecord & {
   workOrderAttachmentId: number
   workOrderId: number
 
@@ -557,14 +558,14 @@ export interface WorkOrderAttachment extends BaseRecord {
   recordUpdate_userName: string
 }
 
-export interface IgnoredAttachmentChecksum extends BaseRecord {
+export type IgnoredAttachmentChecksum = BaseRecord & {
   fileChecksum: string
   noteText: string
 }
 
 // Ad Hoc Tasks
 
-export interface AdhocTask extends BaseRecord {
+export type AdhocTask = BaseRecord & {
   adhocTaskId: number
 
   adhocTaskTypeDataListItemId: number
@@ -600,7 +601,7 @@ export interface AdhocTask extends BaseRecord {
 
 // Notification Configuration
 
-export interface NotificationConfiguration extends BaseRecord {
+export type NotificationConfiguration = BaseRecord & {
   notificationConfigurationId: number
   notificationQueue: string
   notificationType: string

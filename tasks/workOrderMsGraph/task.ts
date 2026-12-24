@@ -1,5 +1,7 @@
+import process from 'node:process'
+import { debuglog } from 'node:util'
+
 import { millisecondsInOneMinute } from '@cityssm/to-millis'
-import Debug from 'debug'
 import { asyncExitHook } from 'exit-hook'
 import { clearIntervalAsync, setIntervalAsync } from 'set-interval-async/fixed'
 
@@ -15,10 +17,13 @@ import type {
 } from '../../types/application.types.js'
 
 import { checkEmail } from './checkEmail.task.js'
-import { checkEmailIntervalMillis, sendEmailIntervalMillis } from './constants.js'
+import {
+  checkEmailIntervalMillis,
+  sendEmailIntervalMillis
+} from './constants.js'
 import { sendEmail } from './sendEmail.task.js'
 
-const debug = Debug(`${DEBUG_NAMESPACE}:tasks.workOrderMsGraph`)
+const debug = debuglog(`${DEBUG_NAMESPACE}:tasks.workOrderMsGraph`)
 
 if (getConfigProperty('connectors.msGraph') !== undefined) {
   await checkEmail()
@@ -42,14 +47,16 @@ if (getConfigProperty('connectors.msGraph') !== undefined) {
 
 process.on('message', (message: WorkerMessage) => {
   if (
-    message.messageType === 'clearCache' &&
-    message.sourcePid !== process.pid
+    message.messageType !== 'clearCache' ||
+    message.sourcePid === process.pid
   ) {
-    debug(`Clearing cache: ${(message as ClearCacheWorkerMessage).tableName}`)
-
-    clearCacheByTableName(
-      (message as ClearCacheWorkerMessage).tableName as CacheTableNames,
-      false
-    )
+    return
   }
+
+  debug(`Clearing cache: ${(message as ClearCacheWorkerMessage).tableName}`)
+
+  clearCacheByTableName(
+    (message as ClearCacheWorkerMessage).tableName as CacheTableNames,
+    false
+  )
 })

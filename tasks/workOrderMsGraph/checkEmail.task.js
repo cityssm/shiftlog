@@ -1,8 +1,8 @@
+import { debuglog } from 'node:util';
 import NodeCache from '@cacheable/node-cache';
 import MsGraphMailApi, { wellKnownFolderNames } from '@cityssm/ms-graph-mail';
 import { minutesToSeconds, secondsInOneHour } from '@cityssm/to-millis';
 import { dateToString, dateToTimeString } from '@cityssm/utils-datetime';
-import Debug from 'debug';
 import checkIgnoredAttachmentChecksum from '../../database/ignoredAttachmentChecksums/checkIgnoredAttachmentChecksum.js';
 import addWorkOrderSubscriber from '../../database/workOrders/addWorkOrderSubscriber.js';
 import addWorkOrderTag from '../../database/workOrders/addWorkOrderTag.js';
@@ -24,8 +24,8 @@ import { getSubscriberEmailAddresses, isNoReplyEmailAddress } from './helpers/em
 import { fromEmailAddressIsAllowed } from './helpers/messageFrom.helpers.js';
 import { messageBodyToText, messageSubjectToWorkOrderNumber, messageTextToLocation } from './helpers/messageText.helpers.js';
 const msGraphMailConfig = getConfigProperty('connectors.msGraph');
-const transcriptionEnabled = getConfigProperty('transcriptions.isEnabled');
-const debug = Debug(`${DEBUG_NAMESPACE}:tasks.workOrderMsGraph:checkEmail`);
+const isTranscriptionEnabled = getConfigProperty('transcriptions.isEnabled');
+const debug = debuglog(`${DEBUG_NAMESPACE}:tasks.workOrderMsGraph:checkEmail`);
 const messageIdCache = new NodeCache({
     checkperiod: minutesToSeconds(10),
     stdTTL: secondsInOneHour
@@ -120,7 +120,7 @@ export async function checkEmail() {
                 for (const subscriberEmailAddress of subscribersEmailAddresses) {
                     if (!isNoReplyEmailAddress(subscriberEmailAddress) &&
                         subscriberEmailAddress.toLowerCase() !== fromAddressLowerCase &&
-                        !subscribers.some((subscriber) => subscriber.subscriberEmailAddress.toLowerCase() ===
+                        subscribers.every((subscriber) => subscriber.subscriberEmailAddress.toLowerCase() !==
                             subscriberEmailAddress.toLowerCase())) {
                         await addWorkOrderSubscriber(workOrder.workOrderId, subscriberEmailAddress, systemUser.userName);
                     }
@@ -205,12 +205,12 @@ export async function checkEmail() {
                         const attachmentFileName = getAttachmentFileNameFromFileName(attachment.name);
                         const storagePaths = getAttachmentStoragePathForFileName(attachmentFileName);
                         const fileSize = await writeAttachmentToFileSystem(storagePaths.filePath, attachmentContentBuffer);
-                        const attachmentDescription = transcriptionEnabled
+                        const attachmentDescription = isTranscriptionEnabled
                             ? TRANSCRIPTION_IN_PROGRESS
                             : `Attachment from email received on ${receivedDateTimeString}`;
                         await createWorkOrderAttachment({
                             workOrderId: workOrder.workOrderId,
-                            attachmentFileName: attachmentFileName,
+                            attachmentFileName,
                             attachmentFileType: attachment.contentType,
                             attachmentFileSizeInBytes: fileSize,
                             attachmentDescription,

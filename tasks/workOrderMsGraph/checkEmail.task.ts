@@ -1,5 +1,7 @@
 /* eslint-disable no-await-in-loop */
 
+import { debuglog } from 'node:util'
+
 import NodeCache from '@cacheable/node-cache'
 import MsGraphMailApi, {
   type MsGraphMailApiConfig,
@@ -13,7 +15,6 @@ import {
   dateToString,
   dateToTimeString
 } from '@cityssm/utils-datetime'
-import Debug from 'debug'
 
 import checkIgnoredAttachmentChecksum from '../../database/ignoredAttachmentChecksums/checkIgnoredAttachmentChecksum.js'
 import addWorkOrderSubscriber from '../../database/workOrders/addWorkOrderSubscriber.js'
@@ -53,9 +54,9 @@ import {
 } from './helpers/messageText.helpers.js'
 
 const msGraphMailConfig = getConfigProperty('connectors.msGraph')
-const transcriptionEnabled = getConfigProperty('transcriptions.isEnabled')
+const isTranscriptionEnabled = getConfigProperty('transcriptions.isEnabled')
 
-const debug = Debug(`${DEBUG_NAMESPACE}:tasks.workOrderMsGraph:checkEmail`)
+const debug = debuglog(`${DEBUG_NAMESPACE}:tasks.workOrderMsGraph:checkEmail`)
 
 const messageIdCache = new NodeCache({
   checkperiod: minutesToSeconds(10),
@@ -207,7 +208,7 @@ export async function checkEmail(): Promise<void> {
             fromAddressLowerCase ||
           workOrder.requestorContactInfo.toLowerCase() === fromAddressLowerCase
         ) {
-          // email accepted, continue processing
+          // Email accepted, continue processing
         } else {
           const isSubscriber = subscribers.some(
             (subscriber) =>
@@ -232,9 +233,9 @@ export async function checkEmail(): Promise<void> {
           if (
             !isNoReplyEmailAddress(subscriberEmailAddress) &&
             subscriberEmailAddress.toLowerCase() !== fromAddressLowerCase &&
-            !subscribers.some(
+            subscribers.every(
               (subscriber) =>
-                subscriber.subscriberEmailAddress.toLowerCase() ===
+                subscriber.subscriberEmailAddress.toLowerCase() !==
                 subscriberEmailAddress.toLowerCase()
             )
           ) {
@@ -421,14 +422,14 @@ export async function checkEmail(): Promise<void> {
               attachmentContentBuffer
             )
 
-            const attachmentDescription = transcriptionEnabled
+            const attachmentDescription = isTranscriptionEnabled
               ? TRANSCRIPTION_IN_PROGRESS
               : `Attachment from email received on ${receivedDateTimeString}`
 
             await createWorkOrderAttachment(
               {
                 workOrderId: workOrder.workOrderId,
-                attachmentFileName: attachmentFileName,
+                attachmentFileName,
                 attachmentFileType: attachment.contentType,
                 attachmentFileSizeInBytes: fileSize,
                 attachmentDescription,

@@ -1,6 +1,6 @@
 import cluster from 'node:cluster'
-
-import Debug from 'debug'
+import process from 'node:process'
+import { debuglog } from 'node:util'
 
 import { DEBUG_NAMESPACE, PROCESS_ID_MAX_DIGITS } from '../debug.config.js'
 import type {
@@ -13,8 +13,8 @@ import { clearSettingsCache } from './cache/settings.cache.js'
 import { clearTagAliasesCache } from './cache/tagAliases.cache.js'
 import { clearTagsCache } from './cache/tags.cache.js'
 
-const debug = Debug(
-  `${DEBUG_NAMESPACE}:helpers.cache:${process.pid.toString().padEnd(PROCESS_ID_MAX_DIGITS)}`
+const debug = debuglog(
+  `${DEBUG_NAMESPACE}:helpers.cache:${String(process.pid).padEnd(PROCESS_ID_MAX_DIGITS)}`
 )
 
 /*
@@ -27,13 +27,18 @@ export function preloadCaches(): void {
   debug('Caches preloaded')
 }
 
-export const cacheTableNames = ['ApplicationSettings', 'UserSettings', 'Tags', 'TagAliases'] as const
+export const cacheTableNames = [
+  'ApplicationSettings',
+  'UserSettings',
+  'Tags',
+  'TagAliases'
+] as const
 
 export type CacheTableNames = (typeof cacheTableNames)[number]
 
 export function clearCacheByTableName(
   tableName: CacheTableNames,
-  relayMessage = true
+  shouldRelayMessage = true
 ): void {
   switch (tableName) {
     case 'ApplicationSettings': {
@@ -65,7 +70,7 @@ export function clearCacheByTableName(
   }
 
   try {
-    if (relayMessage && cluster.isWorker) {
+    if (shouldRelayMessage && cluster.isWorker) {
       const workerMessage: ClearCacheWorkerMessage = {
         messageType: 'clearCache',
         tableName,
@@ -95,14 +100,16 @@ export function clearCaches(): void {
 
 process.on('message', (message: WorkerMessage) => {
   if (
-    message.messageType === 'clearCache' &&
-    message.sourcePid !== process.pid
+    message.messageType !== 'clearCache' ||
+    message.sourcePid === process.pid
   ) {
-    debug(`Clearing cache: ${(message as ClearCacheWorkerMessage).tableName}`)
-
-    clearCacheByTableName(
-      (message as ClearCacheWorkerMessage).tableName as CacheTableNames,
-      false
-    )
+    return
   }
+
+  debug(`Clearing cache: ${(message as ClearCacheWorkerMessage).tableName}`)
+
+  clearCacheByTableName(
+    (message as ClearCacheWorkerMessage).tableName as CacheTableNames,
+    false
+  )
 })

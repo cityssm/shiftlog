@@ -1,18 +1,24 @@
 import cluster from 'node:cluster';
-import Debug from 'debug';
+import process from 'node:process';
+import { debuglog } from 'node:util';
 import { DEBUG_NAMESPACE, PROCESS_ID_MAX_DIGITS } from '../debug.config.js';
 import { clearApiKeysCache, getCachedApiKeys } from './cache/apiKeys.cache.js';
 import { clearSettingsCache } from './cache/settings.cache.js';
 import { clearTagAliasesCache } from './cache/tagAliases.cache.js';
 import { clearTagsCache } from './cache/tags.cache.js';
-const debug = Debug(`${DEBUG_NAMESPACE}:helpers.cache:${process.pid.toString().padEnd(PROCESS_ID_MAX_DIGITS)}`);
+const debug = debuglog(`${DEBUG_NAMESPACE}:helpers.cache:${String(process.pid).padEnd(PROCESS_ID_MAX_DIGITS)}`);
 export function preloadCaches() {
     debug('Preloading caches');
     void getCachedApiKeys();
     debug('Caches preloaded');
 }
-export const cacheTableNames = ['ApplicationSettings', 'UserSettings', 'Tags', 'TagAliases'];
-export function clearCacheByTableName(tableName, relayMessage = true) {
+export const cacheTableNames = [
+    'ApplicationSettings',
+    'UserSettings',
+    'Tags',
+    'TagAliases'
+];
+export function clearCacheByTableName(tableName, shouldRelayMessage = true) {
     switch (tableName) {
         case 'ApplicationSettings': {
             clearSettingsCache();
@@ -36,7 +42,7 @@ export function clearCacheByTableName(tableName, relayMessage = true) {
         }
     }
     try {
-        if (relayMessage && cluster.isWorker) {
+        if (shouldRelayMessage && cluster.isWorker) {
             const workerMessage = {
                 messageType: 'clearCache',
                 tableName,
@@ -60,9 +66,10 @@ export function clearCaches() {
     debug('Caches cleared');
 }
 process.on('message', (message) => {
-    if (message.messageType === 'clearCache' &&
-        message.sourcePid !== process.pid) {
-        debug(`Clearing cache: ${message.tableName}`);
-        clearCacheByTableName(message.tableName, false);
+    if (message.messageType !== 'clearCache' ||
+        message.sourcePid === process.pid) {
+        return;
     }
+    debug(`Clearing cache: ${message.tableName}`);
+    clearCacheByTableName(message.tableName, false);
 });

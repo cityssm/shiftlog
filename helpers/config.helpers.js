@@ -1,11 +1,12 @@
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import process from 'node:process';
+import { pathToFileURL } from 'node:url';
+import { debuglog } from 'node:util';
 import { Configurator } from '@cityssm/configurator';
 import { secondsToMillis } from '@cityssm/to-millis';
-import Debug from 'debug';
 import { DEBUG_NAMESPACE } from '../debug.config.js';
 import { configDefaultValues } from './config.defaults.js';
-const debug = Debug(`${DEBUG_NAMESPACE}:config.helpers`);
+const debug = debuglog(`${DEBUG_NAMESPACE}:config.helpers`);
 const configArgumentIndex = process.argv.indexOf('--config');
 if (configArgumentIndex !== -1 &&
     process.argv[configArgumentIndex + 1] !== undefined) {
@@ -15,7 +16,7 @@ if (configArgumentIndex !== -1 &&
         : path.resolve(process.cwd(), configPath);
 }
 const configPath = process.env.CONFIG_FILE ??
-    path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data/config.js');
+    path.resolve(import.meta.dirname, '../data/config.js');
 debug(`Loading configuration from: ${configPath}`);
 const configUrl = pathToFileURL(configPath).href;
 const { config } = await import(configUrl);

@@ -1,13 +1,13 @@
 import fs from 'node:fs';
-import Debug from 'debug';
+import { debuglog } from 'node:util';
 import createWorkOrderAttachment from '../../database/workOrders/createWorkOrderAttachment.js';
 import { DEBUG_NAMESPACE } from '../../debug.config.js';
 import { getConfigProperty } from '../../helpers/config.helpers.js';
 import { getAttachmentStoragePathForFileName } from '../../helpers/upload.helpers.js';
 import { TRANSCRIPTION_IN_PROGRESS } from '../../tasks/transcriptions/constants.js';
-const debug = Debug(`${DEBUG_NAMESPACE}:workOrders-post:doUploadWorkOrderAttachment`);
+const debug = debuglog(`${DEBUG_NAMESPACE}:workOrders-post:doUploadWorkOrderAttachment`);
 export default async function handler(request, response) {
-    const file = request.file;
+    const { file } = request;
     if (file === undefined) {
         response.json({
             success: false,

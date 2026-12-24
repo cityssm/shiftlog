@@ -1,9 +1,10 @@
+import process from 'node:process';
+import { debuglog } from 'node:util';
 import MsGraphMailApi, { MsGraphMailMessageBuilder } from '@cityssm/ms-graph-mail';
 import { minutesToMillis } from '@cityssm/to-millis';
 import UniqueTimedEntryQueue from '@cityssm/unique-timed-entry-queue';
 import { dateToString, dateToTimePeriodString } from '@cityssm/utils-datetime';
 import { Sema } from 'async-sema';
-import Debug from 'debug';
 import createDOMPurify from 'dompurify';
 import { asyncExitHook } from 'exit-hook';
 import { JSDOM } from 'jsdom';
@@ -21,14 +22,14 @@ import { messageHeaderString } from './helpers/messageText.helpers.js';
 import { getWorkOrderNotesAndAttachments } from './helpers/related.helpers.js';
 const msGraphMailConfig = getConfigProperty('connectors.msGraph');
 const DOMPurify = createDOMPurify(new JSDOM('').window);
-const debug = Debug(`${DEBUG_NAMESPACE}:tasks.workOrderMsGraph:sendEmail`);
+const debug = debuglog(`${DEBUG_NAMESPACE}:tasks.workOrderMsGraph:sendEmail`);
 const workOrderQueue = new UniqueTimedEntryQueue(sendEmailIntervalMillis);
 const notificationQueueTypes = new Set([
     'workOrder.create',
     'workOrder.update'
 ]);
 const isRunningSemaphore = new Sema(1);
-let runAgain = false;
+let shouldRunAgain = false;
 export async function sendEmail() {
     if ((await getCachedSettingValue('msGraph.enabled')) !== 'true') {
         debug('Microsoft Graph integration is disabled. Skipping email send.');
@@ -37,10 +38,10 @@ export async function sendEmail() {
     }
     if (isRunningSemaphore.tryAcquire() === undefined) {
         debug('Previous sendEmail task still running, skipping this run');
-        runAgain = true;
+        shouldRunAgain = true;
         return;
     }
-    runAgain = false;
+    shouldRunAgain = false;
     debug('Starting Send Email task');
     const msGraphApi = new MsGraphMailApi(msGraphMailConfig);
     while (!workOrderQueue.isEmpty()) {
@@ -182,10 +183,11 @@ export async function sendEmail() {
     }
     debug('Send Email task completed');
     isRunningSemaphore.release();
-    if (runAgain) {
-        debug('Running Send Email again to process queued entries');
-        await sendEmail();
+    if (!shouldRunAgain) {
+        return;
     }
+    debug('Running Send Email again to process queued entries');
+    await sendEmail();
 }
 process.on('message', (message) => {
     if (message.messageType === 'sendNotification' &&

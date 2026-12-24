@@ -1,8 +1,13 @@
+import path from 'node:path'
+import process from 'node:process'
+import { debuglog } from 'node:util'
+
 import {
   abuseCheck,
   clearAbuse,
   shutdown as shutdownAbuseCheck
 } from '@cityssm/express-abuse-points'
+import { SqliteSessionStore } from '@cityssm/sqlite-session-store'
 import {
   millisecondsInOneHour,
   millisecondsInOneMinute,
@@ -12,20 +17,19 @@ import * as dateTimeFunctions from '@cityssm/utils-datetime'
 import compression from 'compression'
 import cookieParser from 'cookie-parser'
 import { doubleCsrf } from 'csrf-csrf'
-import Debug from 'debug'
 import ejs from 'ejs'
 import exitHook from 'exit-hook'
 import express from 'express'
-import rateLimit from 'express-rate-limit'
+import { rateLimit } from 'express-rate-limit'
 import session from 'express-session'
 import createError, { type HttpError } from 'http-errors'
-import { SqliteSessionStore } from '@cityssm/sqlite-session-store'
 
 import { DEBUG_NAMESPACE, PROCESS_ID_MAX_DIGITS } from '../debug.config.js'
 import * as permissionHandlers from '../handlers/permissions.js'
 import { getSafeRedirectUrl } from '../helpers/authentication.helpers.js'
 import { getCachedSettingValue } from '../helpers/cache/settings.cache.js'
 import * as configFunctions from '../helpers/config.helpers.js'
+import { getSessionSecret } from '../helpers/session.helpers.js'
 import { getCsrfSecret } from '../helpers/settings.helpers.js'
 import packageJson from '../package.json' with { type: 'json' }
 import routerAdmin from '../routes/admin.js'
@@ -36,11 +40,9 @@ import routerLogin from '../routes/login.js'
 import routerShifts from '../routes/shifts.js'
 import routerTimesheets from '../routes/timesheets.js'
 import routerWorkOrders from '../routes/workOrders.js'
-import { getSessionSecret } from '../helpers/session.helpers.js'
-import path from 'node:path'
 
-const debug = Debug(
-  `${DEBUG_NAMESPACE}:app:${process.pid.toString().padEnd(PROCESS_ID_MAX_DIGITS)}`
+const debug = debuglog(
+  `${DEBUG_NAMESPACE}:app:${String(process.pid).padEnd(PROCESS_ID_MAX_DIGITS)}`
 )
 
 const sessionCookieName = `${configFunctions.getConfigProperty('session.cookieName')}-${configFunctions.getConfigProperty('application.instance')}`
@@ -70,10 +72,10 @@ app.use((request, _response, next) => {
 app
   .set('views', 'views')
   .set('view engine', 'ejs')
-  // eslint-disable-next-line @typescript-eslint/no-misused-promises, @typescript-eslint/strict-void-return
-  .engine('ejs', async (path, data, callback) => {
+  // eslint-disable-next-line @typescript-eslint/strict-void-return
+  .engine('ejs', async (ejsPath, data, callback) => {
     try {
-      const html = await ejs.renderFile(path, data, { async: true })
+      const html = await ejs.renderFile(ejsPath, data, { async: true })
       callback(undefined, html)
     } catch (error) {
       callback(error, '')
@@ -102,11 +104,14 @@ if (configFunctions.getConfigProperty('reverseProxy.trafficIsForwarded')) {
  * Parsers
  */
 
-app.use(express.json())
+const parseLimit = '100kb'
+
+app.use(express.json({ limit: parseLimit }))
 
 app.use(
   express.urlencoded({
-    extended: false
+    extended: false,
+    limit: parseLimit
   })
 )
 
@@ -305,8 +310,8 @@ if (!configFunctions.getConfigProperty('reverseProxy.disableCsrf')) {
     doubleCsrfProtection, // This is the default CSRF protection middleware.
     generateCsrfToken // Use this in your routes to provide a CSRF token.
   } = doubleCsrf({
-    getSecret: (_request) => csrfSecret, // return a secret for the request
-    getSessionIdentifier: (request) => request.session.id, // return the requests unique identifier
+    getSecret: (_request) => csrfSecret, // Return a secret for the request
+    getSessionIdentifier: (request) => request.session.id, // Return the requests unique identifier
     skipCsrfProtection(request) {
       return (
         hasSession(request) &&

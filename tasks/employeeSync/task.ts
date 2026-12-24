@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers */
+import { debuglog } from 'node:util'
 
-import { ScheduledTask } from '@cityssm/scheduled-task'
 import { minutesToMillis } from '@cityssm/to-millis'
-import Debug from 'debug'
-import { Range } from 'node-schedule'
+import { Cron } from 'croner'
+import exitHook from 'exit-hook'
 
 import addOrUpdateSyncedEmployee from '../../database/employees/addOrUpdateSyncedEmployee.js'
 import getMaximumEmployeeRecordSyncDateTime from '../../database/employees/getMaximumEmployeeRecordSyncDateTime.js'
@@ -11,15 +11,14 @@ import { DEBUG_NAMESPACE } from '../../debug.config.js'
 import { getConfigProperty } from '../../helpers/config.helpers.js'
 import type { Employee } from '../../types/record.types.js'
 
-const debug = Debug(`${DEBUG_NAMESPACE}:tasks:employeeSync`)
+const debug = debuglog(`${DEBUG_NAMESPACE}:tasks:employeeSync`)
 
 const systemUserName = 'system'
 
 const syncSource = getConfigProperty('employees.syncSource')
 
 let syncFunction:
-  | (() => Promise<Array<Partial<Employee>> | undefined>)
-  | undefined
+  (() => Promise<Array<Partial<Employee>> | undefined>) | undefined
 
 switch (syncSource) {
   case 'avanti': {
@@ -27,16 +26,19 @@ switch (syncSource) {
     syncFunction = importedModule.default
     break
   }
+
   case 'pearl': {
     const importedModule = await import('./pearl.employeeSync.js')
     syncFunction = importedModule.default
     break
   }
+
   case 'sql': {
     const importedModule = await import('./sql.employeeSync.js')
     syncFunction = importedModule.default
     break
   }
+
   default: {
     syncFunction = undefined
   }
@@ -82,25 +84,15 @@ if (syncFunction !== undefined) {
 
   const lastRunDateTime = await getMaximumEmployeeRecordSyncDateTime()
 
-  const scheduledTask = new ScheduledTask(
-    `Employee Sync (${syncSource})`,
-    runSync,
-    {
-      schedule: {
-        dayOfWeek: new Range(1, 5),
-        hour: new Range(8, 16),
-        minute: 0,
-        second: 0
-      },
+  const cronExpression = '0 8-16 * * 1-5' // At minute 0 past every hour from 8 through 16 on Monday through Friday
 
-      lastRunMillis: lastRunDateTime?.getTime(),
-      minimumIntervalMillis: minutesToMillis(45),
-
-      startTask: true
-    }
-  )
+  const job = new Cron(cronExpression, {}, runSync)
 
   if (Date.now() - (lastRunDateTime?.getTime() ?? 0) > minutesToMillis(45)) {
-    await scheduledTask.runTask()
+    await job.trigger()
   }
+
+  exitHook(() => {
+    job.stop()
+  })
 }

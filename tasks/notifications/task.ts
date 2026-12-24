@@ -1,7 +1,8 @@
+import { debuglog } from 'node:util'
+
 import { millisecondsInOneHour, minutesToMillis } from '@cityssm/to-millis'
 import UniqueTimedEntryQueue from '@cityssm/unique-timed-entry-queue'
 import { Sema } from 'async-sema'
-import Debug from 'debug'
 import exitHook from 'exit-hook'
 import { clearIntervalAsync, setIntervalAsync } from 'set-interval-async/fixed'
 
@@ -21,7 +22,7 @@ import type {
   NotificationQueueType
 } from './types.js'
 
-const debug = Debug(`${DEBUG_NAMESPACE}:tasks.notifications`)
+const debug = debuglog(`${DEBUG_NAMESPACE}:tasks.notifications`)
 
 const createMillis = minutesToMillis(1)
 const updateMillis = minutesToMillis(2)
@@ -192,6 +193,7 @@ process.on('message', (message: SendNotificationWorkerMessage) => {
       } else {
         notificationQueues['workOrder.update']?.enqueue(message.recordId)
       }
+
       break
     }
   }
@@ -203,11 +205,14 @@ process.on('message', (message: SendNotificationWorkerMessage) => {
 
 if (Object.keys(notificationQueues).length > 0) {
   for (const notificationQueue of Object.values(notificationQueues)) {
+    // eslint-disable-next-line runtime-cleanup/no-unmanaged-event-listeners
     notificationQueue.addEventListener('enqueue', () => {
-      if (isRunningSemaphore.tryAcquire() !== undefined) {
-        isRunningSemaphore.release()
-        void sendNotifications()
+      if (isRunningSemaphore.tryAcquire() === undefined) {
+        return
       }
+
+      isRunningSemaphore.release()
+      void sendNotifications()
     })
   }
 

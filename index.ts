@@ -1,10 +1,9 @@
 import cluster, { type Worker } from 'node:cluster'
 import os from 'node:os'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import process from 'node:process'
+import { debuglog } from 'node:util'
 
 import { secondsToMillis } from '@cityssm/to-millis'
-import Debug from 'debug'
 import exitHook, { gracefulExit } from 'exit-hook'
 
 import { runConnectivityTestUntilSuccess } from './database/app/runConnectivityTest.js'
@@ -18,15 +17,15 @@ import {
 } from './tasks/taskInitializer.js'
 import type { WorkerMessage } from './types/application.types.js'
 
-const debug = Debug(`${DEBUG_NAMESPACE}:index`)
+const debug = debuglog(`${DEBUG_NAMESPACE}:index`)
 
-let doShutdown = false
+let shouldDoShutdown = false
 
 const activeWorkers = new Map<number, Worker>()
 let tasksChildProcesses: InitializeTasksReturn
 
 function initializeCluster(): void {
-  const directoryName = path.dirname(fileURLToPath(import.meta.url))
+  const directoryName = import.meta.dirname
 
   const processCount = Math.min(
     getConfigProperty('application.maximumProcesses'),
@@ -69,7 +68,7 @@ function initializeCluster(): void {
         tasksChildProcesses.notifications.send(message)
       }
     } else {
-      for (const [pid, activeWorker] of activeWorkers.entries()) {
+      for (const [pid, activeWorker] of activeWorkers) {
         // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
         if (activeWorker === undefined || pid === message.sourcePid) {
           continue
@@ -86,23 +85,23 @@ function initializeCluster(): void {
   })
 
   cluster.on('exit', (worker) => {
-    debug(`Worker ${(worker.process.pid ?? 0).toString()} has been killed`)
+    debug(`Worker ${String(worker.process.pid ?? 0)} has been killed`)
     activeWorkers.delete(worker.process.pid ?? 0)
 
-    if (!doShutdown) {
-      // eslint-disable-next-line sonarjs/pseudo-random
-      const delaySeconds = 5 + 15 * Math.random()
-
-      debug(
-        `New worker will be started in ${delaySeconds.toFixed(0)} seconds...`
-      )
-
-      globalThis.setTimeout(() => {
-        const newWorker = cluster.fork()
-
-        activeWorkers.set(newWorker.process.pid ?? 0, newWorker)
-      }, secondsToMillis(delaySeconds))
+    if (shouldDoShutdown) {
+      return
     }
+
+    const delaySeconds = 5 + 15 * Math.random()
+
+    debug(`New worker will be started in ${delaySeconds.toFixed(0)} seconds...`)
+
+    // eslint-disable-next-line runtime-cleanup/no-floating-timers
+    setTimeout(() => {
+      const newWorker = cluster.fork()
+
+      activeWorkers.set(newWorker.process.pid ?? 0, newWorker)
+    }, secondsToMillis(delaySeconds))
   })
 }
 
@@ -132,7 +131,7 @@ async function startApplication(): Promise<void> {
    */
 
   exitHook(() => {
-    doShutdown = true
+    shouldDoShutdown = true
 
     debug('Shutting down cluster workers...')
 
@@ -161,10 +160,11 @@ if (process.env.STARTUP_TEST === 'true') {
 
   debug(`Killing processes in ${killSeconds} seconds...`)
 
+  // eslint-disable-next-line runtime-cleanup/no-floating-timers
   setTimeout(() => {
     debug('Killing processes')
 
-    doShutdown = true
+    shouldDoShutdown = true
 
     gracefulExit(0)
   }, secondsToMillis(killSeconds))

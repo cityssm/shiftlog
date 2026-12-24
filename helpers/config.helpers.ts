@@ -1,15 +1,16 @@
 import path from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import process from 'node:process'
+import { pathToFileURL } from 'node:url'
+import { debuglog } from 'node:util'
 
 import { Configurator } from '@cityssm/configurator'
 import { secondsToMillis } from '@cityssm/to-millis'
-import Debug from 'debug'
 
 import { DEBUG_NAMESPACE } from '../debug.config.js'
 
 import { configDefaultValues } from './config.defaults.js'
 
-const debug = Debug(`${DEBUG_NAMESPACE}:config.helpers`)
+const debug = debuglog(`${DEBUG_NAMESPACE}:config.helpers`)
 
 /*
  * Parse command line arguments for --config parameter
@@ -33,17 +34,14 @@ if (
 // or default to data/config.js (resolved relative to this file)
 const configPath =
   process.env.CONFIG_FILE ??
-  path.resolve(
-    path.dirname(fileURLToPath(import.meta.url)),
-    '../data/config.js'
-  )
+  path.resolve(import.meta.dirname, '../data/config.js')
 
 debug(`Loading configuration from: ${configPath}`)
 
 // Convert absolute path to file URL for dynamic import (required for Windows compatibility)
 const configUrl = pathToFileURL(configPath).href
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, no-unsanitized/method
+// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
 const { config } = await import(configUrl)
 
 const configurator = new Configurator(

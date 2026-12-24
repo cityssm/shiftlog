@@ -143,16 +143,6 @@ ShiftLog integrates with several external systems:
 - Default configuration values are in `helpers/config.defaults.ts`
 - Access config with `getConfigProperty()` from `helpers/config.helpers.js`
 
-## Key Dependencies
-
-- **Caching**: `@cacheable/node-cache`
-- **Date/Time**: `@cityssm/utils-datetime`, `flatpickr`
-- **Scheduling**: `@cityssm/scheduled-task`
-- **File Upload**: `multer`
-- **iCalendar**: `ical-generator`
-- **Barcode**: `@cityssm/jsbarcode-svg`
-- **CSV**: `papaparse`
-
 ## Best Practices for Contributing
 
 1. Follow the existing code style and conventions
