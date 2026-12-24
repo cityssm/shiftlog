@@ -28,8 +28,15 @@ declare const Sortable: {
 interface WorkOrderTypeDefaultMilestone {
   milestoneTitle: string
   milestoneDescription: string
+  milestoneTypeDataListItem?: string | null
+  milestoneTypeDataListItemId?: number | null
   dueDays?: number | null
   orderNumber: number
+}
+
+interface DataListItemOption {
+  dataListItem: string
+  dataListItemId: number
 }
 
 interface UserGroup {
@@ -42,6 +49,7 @@ declare const exports: {
   availableWorkOrderMoreInfoForms: Record<string, WorkOrderMoreInfoForm>
   shiftLog: ShiftLogGlobal
   userGroups: UserGroup[]
+  workOrderMilestoneTypes: DataListItemOption[]
   workOrderTypes: WorkOrderType[]
 }
 ;(() => {
@@ -255,12 +263,20 @@ declare const exports: {
           '.milestone-due-days'
         ) as HTMLInputElement
 
+        const milestoneTypeSelect = item.querySelector(
+          '.milestone-type'
+        ) as HTMLSelectElement
+
         const title = titleInput.value.trim()
         if (title !== '') {
           const dueDaysValue = dueDaysInput.value.trim()
           milestones.push({
             milestoneTitle: title,
             milestoneDescription: descriptionInput.value.trim(),
+            milestoneTypeDataListItemId:
+              milestoneTypeSelect.value === ''
+                ? null
+                : Number.parseInt(milestoneTypeSelect.value, 10),
             dueDays:
               dueDaysValue === '' ? null : Number.parseInt(dueDaysValue, 10),
             orderNumber: index
@@ -407,6 +423,8 @@ declare const exports: {
         function addMilestoneItem(
           title = '',
           description = '',
+          milestoneTypeDataListItemId: number | null | undefined = null,
+          milestoneTypeDataListItem: string | null | undefined = undefined,
           dueDays: number | null | undefined = null,
           orderNumber = 0
         ): void {
@@ -444,6 +462,16 @@ declare const exports: {
                     >${cityssm.escapeHTML(description)}</textarea>
                   </div>
                 </div>
+                <div class="field mb-2">
+                  <label class="label is-size-7">Milestone Type (Optional)</label>
+                  <div class="control">
+                    <div class="select is-small is-fullwidth">
+                      <select class="milestone-type">
+                        <option value="">(Not Set)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
                 <div class="field mb-0">
                   <label class="label is-size-7">Days Until Due (Optional)</label>
                   <div class="control">
@@ -475,6 +503,33 @@ declare const exports: {
             </div>
           `
 
+          const milestoneTypeSelect = milestoneElement.querySelector(
+            '.milestone-type'
+          ) as HTMLSelectElement
+          for (const milestoneType of exports.workOrderMilestoneTypes) {
+            const optionElement = document.createElement('option')
+            optionElement.value = milestoneType.dataListItemId.toString()
+            optionElement.textContent = milestoneType.dataListItem
+            optionElement.selected =
+              milestoneType.dataListItemId === milestoneTypeDataListItemId
+            milestoneTypeSelect.append(optionElement)
+          }
+          if (
+            milestoneTypeDataListItemId !== null &&
+            milestoneTypeDataListItemId !== undefined &&
+            !exports.workOrderMilestoneTypes.some(
+              (milestoneType) =>
+                milestoneType.dataListItemId === milestoneTypeDataListItemId
+            )
+          ) {
+            const unavailableOption = document.createElement('option')
+            unavailableOption.value = milestoneTypeDataListItemId.toString()
+            unavailableOption.textContent =
+              milestoneTypeDataListItem ?? '(Unavailable Type)'
+            unavailableOption.selected = true
+            milestoneTypeSelect.append(unavailableOption)
+          }
+
           // Add remove button event
           milestoneElement
             .querySelector('.remove-milestone-button')
@@ -492,6 +547,8 @@ declare const exports: {
           addMilestoneItem(
             milestone.milestoneTitle,
             milestone.milestoneDescription,
+            milestone.milestoneTypeDataListItemId,
+            milestone.milestoneTypeDataListItem,
             milestone.dueDays,
             index
           )
@@ -521,7 +578,7 @@ declare const exports: {
               defaultMilestonesContainer.querySelectorAll(
                 '.milestone-item'
               ).length
-            addMilestoneItem('', '', null, currentCount)
+            addMilestoneItem('', '', null, undefined, null, currentCount)
             renderDefaultMilestones()
           })
       },

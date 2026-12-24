@@ -20,6 +20,7 @@ export interface WorkOrderEditResponse {
   thumbnailAttachment?: WorkOrderAttachment
 
   assignedToOptions: AssignedTo[]
+  workOrderMilestoneTypes: DataListItem[]
   workOrderPriorities: DataListItem[]
   workOrderStatuses: DataListItem[]
   workOrderTypes: WorkOrderType[]

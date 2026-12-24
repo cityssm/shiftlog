@@ -384,6 +384,8 @@ export type WorkOrderTypeDefaultMilestone = {
   dueDays?: number | null
   milestoneDescription: string
   milestoneTitle: string
+  milestoneTypeDataListItem?: string | null
+  milestoneTypeDataListItemId?: number | null
   orderNumber: number
   workOrderTypeId: number
 }
@@ -500,6 +502,8 @@ export type WorkOrderMilestone = BaseRecord & {
 
   milestoneTitle: string
   milestoneDescription: string
+  milestoneTypeDataListItem?: string | null
+  milestoneTypeDataListItemId?: number | null
 
   milestoneDueDateTime?: Date | string | null
   milestoneCompleteDateTime?: Date | string | null

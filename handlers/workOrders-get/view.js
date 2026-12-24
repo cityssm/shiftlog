@@ -40,6 +40,7 @@ export default async function handler(request, response) {
         workOrderSubscribers,
         workOrderTags,
         assignedToOptions: [],
+        workOrderMilestoneTypes: [],
         workOrderStatuses: [],
         workOrderPriorities: [],
         workOrderTypes: [workOrderType]
