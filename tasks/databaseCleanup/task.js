@@ -1,9 +1,9 @@
-import { ScheduledTask } from '@cityssm/scheduled-task';
-import { millisecondsInOneDay } from '@cityssm/to-millis';
-import Debug from 'debug';
+import { debuglog } from 'node:util';
+import { Cron } from 'croner';
+import exitHook from 'exit-hook';
 import permanentlyDeleteRecords from '../../database/cleanup/permanentlyDeleteRecords.js';
 import { DEBUG_NAMESPACE } from '../../debug.config.js';
-const debug = Debug(`${DEBUG_NAMESPACE}:tasks:databaseCleanup`);
+const debug = debuglog(`${DEBUG_NAMESPACE}:tasks:databaseCleanup`);
 async function runCleanup() {
     debug('Running database cleanup task');
     try {
@@ -29,14 +29,9 @@ async function runCleanup() {
     }
 }
 debug('Starting database cleanup task');
-const scheduledTask = new ScheduledTask('Database Cleanup', runCleanup, {
-    schedule: {
-        dayOfWeek: 1,
-        hour: 2,
-        minute: 0,
-        second: 0
-    },
-    minimumIntervalMillis: millisecondsInOneDay
-});
-scheduledTask.startTask();
+const cronExpression = '0 2 * * 1';
+const job = new Cron(cronExpression, {}, runCleanup);
 debug('Database cleanup task initialized and scheduled for weekly execution on Monday at 2:00 AM');
+exitHook(() => {
+    job.stop();
+});

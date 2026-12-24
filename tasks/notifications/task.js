@@ -1,7 +1,7 @@
+import { debuglog } from 'node:util';
 import { millisecondsInOneHour, minutesToMillis } from '@cityssm/to-millis';
 import UniqueTimedEntryQueue from '@cityssm/unique-timed-entry-queue';
 import { Sema } from 'async-sema';
-import Debug from 'debug';
 import exitHook from 'exit-hook';
 import { clearIntervalAsync, setIntervalAsync } from 'set-interval-async/fixed';
 import getNotificationConfigurations from '../../database/notifications/getNotificationConfigurations.js';
@@ -9,7 +9,7 @@ import recordNotificationLog from '../../database/notifications/recordNotificati
 import { DEBUG_NAMESPACE } from '../../debug.config.js';
 import { getConfigProperty } from '../../helpers/config.helpers.js';
 import { getProtocolFunction } from './protocols/protocol.helpers.js';
-const debug = Debug(`${DEBUG_NAMESPACE}:tasks.notifications`);
+const debug = debuglog(`${DEBUG_NAMESPACE}:tasks.notifications`);
 const createMillis = minutesToMillis(1);
 const updateMillis = minutesToMillis(2);
 const pollingIntervalMillis = millisecondsInOneHour;
@@ -112,10 +112,11 @@ process.on('message', (message) => {
 if (Object.keys(notificationQueues).length > 0) {
     for (const notificationQueue of Object.values(notificationQueues)) {
         notificationQueue.addEventListener('enqueue', () => {
-            if (isRunningSemaphore.tryAcquire() !== undefined) {
-                isRunningSemaphore.release();
-                void sendNotifications();
+            if (isRunningSemaphore.tryAcquire() === undefined) {
+                return;
             }
+            isRunningSemaphore.release();
+            void sendNotifications();
         });
     }
     const intervalTimer = setIntervalAsync(async () => {

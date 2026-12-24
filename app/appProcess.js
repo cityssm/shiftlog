@@ -1,10 +1,11 @@
 import http from 'node:http';
-import Debug from 'debug';
+import process from 'node:process';
+import { debuglog } from 'node:util';
 import exitHook, { gracefulExit } from 'exit-hook';
 import { DEBUG_NAMESPACE, PROCESS_ID_MAX_DIGITS } from '../debug.config.js';
 import { getConfigProperty } from '../helpers/config.helpers.js';
 import { app, shutdownAbuseCheck } from './app.js';
-const debug = Debug(`${DEBUG_NAMESPACE}:wwwProcess:${process.pid.toString().padEnd(PROCESS_ID_MAX_DIGITS)}`);
+const debug = debuglog(`${DEBUG_NAMESPACE}:wwwProcess:${String(process.pid).padEnd(PROCESS_ID_MAX_DIGITS)}`);
 function onError(error) {
     if (error.syscall !== 'listen') {
         throw error;
@@ -26,7 +27,7 @@ function onError(error) {
 function onListening(server) {
     const addr = server.address();
     if (addr !== null) {
-        const bind = typeof addr === 'string' ? `pipe ${addr}` : `port ${addr.port.toString()}`;
+        const bind = typeof addr === 'string' ? `pipe ${addr}` : `port ${addr.port}`;
         debug(`HTTP Listening on ${bind}`);
     }
 }

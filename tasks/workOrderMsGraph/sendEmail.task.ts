@@ -1,5 +1,8 @@
 /* eslint-disable no-await-in-loop */
 
+import process from 'node:process'
+import { debuglog } from 'node:util'
+
 import MsGraphMailApi, {
   type MsGraphMailApiConfig,
   MsGraphMailMessageBuilder
@@ -8,7 +11,6 @@ import { minutesToMillis } from '@cityssm/to-millis'
 import UniqueTimedEntryQueue from '@cityssm/unique-timed-entry-queue'
 import { dateToString, dateToTimePeriodString } from '@cityssm/utils-datetime'
 import { Sema } from 'async-sema'
-import Debug from 'debug'
 import createDOMPurify from 'dompurify'
 import { asyncExitHook } from 'exit-hook'
 import { JSDOM } from 'jsdom'
@@ -16,9 +18,7 @@ import { marked } from 'marked'
 
 import getWorkOrder from '../../database/workOrders/getWorkOrder.js'
 import getWorkOrderMilestones from '../../database/workOrders/getWorkOrderMilestones.js'
-import getWorkOrderNotes, {
-  WorkOrderNote
-} from '../../database/workOrders/getWorkOrderNotes.js'
+import { type WorkOrderNote } from '../../database/workOrders/getWorkOrderNotes.js'
 import getWorkOrderSubscribers from '../../database/workOrders/getWorkOrderSubscribers.js'
 import { DEBUG_NAMESPACE } from '../../debug.config.js'
 import {
@@ -31,6 +31,7 @@ import type {
   SendNotificationWorkerMessage,
   WorkerMessage
 } from '../../types/application.types.js'
+import type { WorkOrderAttachment } from '../../types/record.types.js'
 import type { NotificationQueueType } from '../notifications/types.js'
 
 import { sendEmailIntervalMillis } from './constants.js'
@@ -41,13 +42,12 @@ import {
 } from './helpers/emailAddress.helpers.js'
 import { messageHeaderString } from './helpers/messageText.helpers.js'
 import { getWorkOrderNotesAndAttachments } from './helpers/related.helpers.js'
-import { WorkOrderAttachment } from '../../types/record.types.js'
 
 const msGraphMailConfig = getConfigProperty('connectors.msGraph')
 
 const DOMPurify = createDOMPurify(new JSDOM('').window)
 
-const debug = Debug(`${DEBUG_NAMESPACE}:tasks.workOrderMsGraph:sendEmail`)
+const debug = debuglog(`${DEBUG_NAMESPACE}:tasks.workOrderMsGraph:sendEmail`)
 
 const workOrderQueue = new UniqueTimedEntryQueue(sendEmailIntervalMillis)
 
@@ -57,7 +57,8 @@ const notificationQueueTypes = new Set<Partial<NotificationQueueType>>([
 ])
 
 const isRunningSemaphore = new Sema(1)
-let runAgain = false
+
+let shouldRunAgain = false
 
 export async function sendEmail(): Promise<void> {
   if ((await getCachedSettingValue('msGraph.enabled')) !== 'true') {
@@ -68,11 +69,11 @@ export async function sendEmail(): Promise<void> {
 
   if (isRunningSemaphore.tryAcquire() === undefined) {
     debug('Previous sendEmail task still running, skipping this run')
-    runAgain = true
+    shouldRunAgain = true
     return
   }
 
-  runAgain = false
+  shouldRunAgain = false
 
   debug('Starting Send Email task')
 
@@ -325,10 +326,12 @@ export async function sendEmail(): Promise<void> {
   isRunningSemaphore.release()
 
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-  if (runAgain) {
-    debug('Running Send Email again to process queued entries')
-    await sendEmail()
+  if (!shouldRunAgain) {
+    return
   }
+
+  debug('Running Send Email again to process queued entries')
+  await sendEmail()
 }
 
 process.on('message', (message: WorkerMessage) => {

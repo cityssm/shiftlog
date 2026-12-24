@@ -1,8 +1,8 @@
-import Debug from 'debug';
+import { debuglog } from 'node:util';
 import { DEBUG_NAMESPACE } from '../../debug.config.js';
 import { getConfigProperty } from '../../helpers/config.helpers.js';
 import { getShiftLogConnectionPool } from '../../helpers/database.helpers.js';
-const debug = Debug(`${DEBUG_NAMESPACE}:database:addDataListItem`);
+const debug = debuglog(`${DEBUG_NAMESPACE}:database:addDataListItem`);
 export default async function addDataListItem(form) {
     const pool = await getShiftLogConnectionPool();
     const colorHexTrimmed = (form.colorHex ?? '').trim().slice(-6);
@@ -10,7 +10,7 @@ export default async function addDataListItem(form) {
         ? colorHexTrimmed
         : '000000';
     const iconClassTrimmed = (form.iconClass ?? '').trim();
-    const iconClass = /^[\da-z-]+$/.test(iconClassTrimmed)
+    const iconClass = /^[\d\-a-z]+$/.test(iconClassTrimmed)
         ? iconClassTrimmed
         : 'circle';
     const existingDataListItemResult = await pool
@@ -43,7 +43,7 @@ export default async function addDataListItem(form) {
               recordDelete_userName = NULL,
               recordDelete_dateTime = NULL,
               recordUpdate_userName = @userName,
-              recordUpdate_dateTime = getdate()
+              recordUpdate_dateTime = GETDATE()
             WHERE
               dataListItemId = @dataListItemId
           `);
@@ -86,7 +86,7 @@ export default async function addDataListItem(form) {
           @colorHex,
           @iconClass,
           @userGroupId,
-          coalesce(max(orderNumber) + 1, 0),
+          COALESCE(MAX(orderNumber) + 1, 0),
           @userName,
           @userName
         FROM

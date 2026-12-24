@@ -1,9 +1,8 @@
 import cluster from 'node:cluster';
 import os from 'node:os';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import process from 'node:process';
+import { debuglog } from 'node:util';
 import { secondsToMillis } from '@cityssm/to-millis';
-import Debug from 'debug';
 import exitHook, { gracefulExit } from 'exit-hook';
 import { runConnectivityTestUntilSuccess } from './database/app/runConnectivityTest.js';
 import { DEBUG_NAMESPACE } from './debug.config.js';
@@ -11,12 +10,12 @@ import { getConfigProperty } from './helpers/config.helpers.js';
 import { validateSystemLists } from './helpers/startup.helpers.js';
 import packageJson from './package.json' with { type: 'json' };
 import { initializeTasks } from './tasks/taskInitializer.js';
-const debug = Debug(`${DEBUG_NAMESPACE}:index`);
-let doShutdown = false;
+const debug = debuglog(`${DEBUG_NAMESPACE}:index`);
+let shouldDoShutdown = false;
 const activeWorkers = new Map();
 let tasksChildProcesses;
 function initializeCluster() {
-    const directoryName = path.dirname(fileURLToPath(import.meta.url));
+    const directoryName = import.meta.dirname;
     const processCount = Math.min(getConfigProperty('application.maximumProcesses'), os.cpus().length * 2);
     const applicationName = getConfigProperty('application.applicationName');
     process.title = `${applicationName} (Primary)`;
@@ -43,7 +42,7 @@ function initializeCluster() {
             }
         }
         else {
-            for (const [pid, activeWorker] of activeWorkers.entries()) {
+            for (const [pid, activeWorker] of activeWorkers) {
                 if (activeWorker === undefined || pid === message.sourcePid) {
                     continue;
                 }
@@ -54,16 +53,17 @@ function initializeCluster() {
         tasksChildProcesses.workOrderMsGraph?.send(message);
     });
     cluster.on('exit', (worker) => {
-        debug(`Worker ${(worker.process.pid ?? 0).toString()} has been killed`);
+        debug(`Worker ${String(worker.process.pid ?? 0)} has been killed`);
         activeWorkers.delete(worker.process.pid ?? 0);
-        if (!doShutdown) {
-            const delaySeconds = 5 + 15 * Math.random();
-            debug(`New worker will be started in ${delaySeconds.toFixed(0)} seconds...`);
-            globalThis.setTimeout(() => {
-                const newWorker = cluster.fork();
-                activeWorkers.set(newWorker.process.pid ?? 0, newWorker);
-            }, secondsToMillis(delaySeconds));
+        if (shouldDoShutdown) {
+            return;
         }
+        const delaySeconds = 5 + 15 * Math.random();
+        debug(`New worker will be started in ${delaySeconds.toFixed(0)} seconds...`);
+        setTimeout(() => {
+            const newWorker = cluster.fork();
+            activeWorkers.set(newWorker.process.pid ?? 0, newWorker);
+        }, secondsToMillis(delaySeconds));
     });
 }
 async function startApplication() {
@@ -72,7 +72,7 @@ async function startApplication() {
     initializeCluster();
     tasksChildProcesses = initializeTasks();
     exitHook(() => {
-        doShutdown = true;
+        shouldDoShutdown = true;
         debug('Shutting down cluster workers...');
         for (const worker of activeWorkers.values()) {
             debug(`Killing worker ${worker.process.pid}`);
@@ -91,7 +91,7 @@ if (process.env.STARTUP_TEST === 'true') {
     debug(`Killing processes in ${killSeconds} seconds...`);
     setTimeout(() => {
         debug('Killing processes');
-        doShutdown = true;
+        shouldDoShutdown = true;
         gracefulExit(0);
     }, secondsToMillis(killSeconds));
 }

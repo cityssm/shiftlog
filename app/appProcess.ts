@@ -1,6 +1,7 @@
 import http from 'node:http'
+import process from 'node:process'
+import { debuglog } from 'node:util'
 
-import Debug from 'debug'
 import exitHook, { gracefulExit } from 'exit-hook'
 
 import { DEBUG_NAMESPACE, PROCESS_ID_MAX_DIGITS } from '../debug.config.js'
@@ -8,11 +9,11 @@ import { getConfigProperty } from '../helpers/config.helpers.js'
 
 import { app, shutdownAbuseCheck } from './app.js'
 
-const debug = Debug(
-  `${DEBUG_NAMESPACE}:wwwProcess:${process.pid.toString().padEnd(PROCESS_ID_MAX_DIGITS)}`
+const debug = debuglog(
+  `${DEBUG_NAMESPACE}:wwwProcess:${String(process.pid).padEnd(PROCESS_ID_MAX_DIGITS)}`
 )
 
-interface ServerError extends Error {
+type ServerError = Error & {
   code: string
   syscall: string
 }
@@ -22,19 +23,17 @@ function onError(error: ServerError): void {
     throw error
   }
 
-  // handle specific listen errors with friendly messages
+  // Handle specific listen errors with friendly messages
   switch (error.code) {
     case 'EACCES': {
       debug('Requires elevated privileges')
       gracefulExit(1)
-      // break;
     }
 
     // eslint-disable-next-line no-fallthrough
     case 'EADDRINUSE': {
       debug('Port is already in use.')
       gracefulExit(1)
-      // break;
     }
 
     // eslint-disable-next-line no-fallthrough
@@ -47,9 +46,9 @@ function onError(error: ServerError): void {
 function onListening(server: http.Server): void {
   const addr = server.address()
 
+  // eslint-disable-next-line unicorn/prefer-early-return
   if (addr !== null) {
-    const bind =
-      typeof addr === 'string' ? `pipe ${addr}` : `port ${addr.port.toString()}`
+    const bind = typeof addr === 'string' ? `pipe ${addr}` : `port ${addr.port}`
     debug(`HTTP Listening on ${bind}`)
   }
 }

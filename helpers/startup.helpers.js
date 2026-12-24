@@ -1,8 +1,8 @@
-import Debug from 'debug';
+import { debuglog } from 'node:util';
 import createDataList from '../database/app/createDataList.js';
 import getDataLists from '../database/app/getDataLists.js';
 import { DEBUG_NAMESPACE } from '../debug.config.js';
-const debug = Debug(`${DEBUG_NAMESPACE}:startup`);
+const debug = debuglog(`${DEBUG_NAMESPACE}:startup`);
 export const REQUIRED_SYSTEM_LISTS = {
     equipmentTypes: 'Equipment Types',
     milestoneTypes: 'Work Orders - Milestone Types',

@@ -1,11 +1,12 @@
-import { ScheduledTask } from '@cityssm/scheduled-task';
+import { debuglog } from 'node:util';
 import { hoursToMillis } from '@cityssm/to-millis';
-import Debug from 'debug';
+import { Cron } from 'croner';
+import exitHook from 'exit-hook';
 import addOrUpdateSyncedLocation from '../../database/locations/addOrUpdateSyncedLocation.js';
 import getMaximumLocationRecordSyncDateTime from '../../database/locations/getMaximumLocationRecordSyncDateTime.js';
 import { DEBUG_NAMESPACE } from '../../debug.config.js';
 import { getConfigProperty } from '../../helpers/config.helpers.js';
-const debug = Debug(`${DEBUG_NAMESPACE}:tasks:locationSync`);
+const debug = debuglog(`${DEBUG_NAMESPACE}:tasks:locationSync`);
 const systemUserName = 'system';
 const syncSource = getConfigProperty('locations.syncSource');
 let syncFunction;
@@ -38,18 +39,12 @@ async function runSync() {
 if (syncFunction !== undefined) {
     debug(`Starting location sync task for source: ${syncSource}`);
     const lastRunDateTime = await getMaximumLocationRecordSyncDateTime();
-    const scheduledTask = new ScheduledTask(`Location Sync (${syncSource})`, runSync, {
-        schedule: {
-            dayOfWeek: 0,
-            hour: 1,
-            minute: 0,
-            second: 0
-        },
-        lastRunMillis: lastRunDateTime?.getTime(),
-        minimumIntervalMillis: hoursToMillis(12),
-        startTask: true
-    });
+    const cronExpression = '0 1 * * 0';
+    const job = new Cron(cronExpression, {}, runSync);
     if (Date.now() - (lastRunDateTime?.getTime() ?? 0) > hoursToMillis(12)) {
-        await scheduledTask.runTask();
+        await job.trigger();
     }
+    exitHook(() => {
+        job.stop();
+    });
 }

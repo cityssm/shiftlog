@@ -1,6 +1,6 @@
 import fs from 'node:fs'
+import { debuglog } from 'node:util'
 
-import Debug from 'debug'
 import type { Request, Response } from 'express'
 
 import createWorkOrderAttachment from '../../database/workOrders/createWorkOrderAttachment.js'
@@ -9,11 +9,11 @@ import { getConfigProperty } from '../../helpers/config.helpers.js'
 import { getAttachmentStoragePathForFileName } from '../../helpers/upload.helpers.js'
 import { TRANSCRIPTION_IN_PROGRESS } from '../../tasks/transcriptions/constants.js'
 
-const debug = Debug(
+const debug = debuglog(
   `${DEBUG_NAMESPACE}:workOrders-post:doUploadWorkOrderAttachment`
 )
 
-interface MulterRequest extends Request {
+type MulterRequest = Request & {
   file?: Express.Multer.File
 }
 
@@ -28,7 +28,7 @@ export default async function handler(
   request: MulterRequest,
   response: Response<DoUploadWorkOrderAttachmentResponse>
 ): Promise<void> {
-  const file = request.file
+  const { file } = request
 
   if (file === undefined) {
     response.json({

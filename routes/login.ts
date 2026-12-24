@@ -1,5 +1,6 @@
+import { debuglog } from 'node:util'
+
 import { clearAbuse, recordAbuse } from '@cityssm/express-abuse-points'
-import Debug from 'debug'
 import { type Request, type Response, Router } from 'express'
 
 import addUser from '../database/users/addUser.js'
@@ -13,7 +14,7 @@ import {
 import { getConfigProperty } from '../helpers/config.helpers.js'
 import { getUser, SYSTEM_USER } from '../helpers/user.helpers.js'
 
-const debug = Debug(`${DEBUG_NAMESPACE}:routes:login`)
+const debug = debuglog(`${DEBUG_NAMESPACE}:routes:login`)
 
 export const router = Router()
 
@@ -23,20 +24,20 @@ function getHandler(request: Request, response: Response): void {
   const sessionCookieName = getConfigProperty('session.cookieName')
 
   if (
-    request.session.user !== undefined &&
-    request.cookies[sessionCookieName] !== undefined
+    request.session.user === undefined ||
+    request.cookies[sessionCookieName] === undefined
   ) {
-    const redirectUrl = getSafeRedirectUrl(
-      (request.query.redirect ?? '') as string
-    )
-
-    response.redirect(redirectUrl)
-  } else {
     response.render('login', {
       message: '',
       redirect: request.query.redirect,
       userName: ''
     })
+  } else {
+    const redirectUrl = getSafeRedirectUrl(
+      (request.query.redirect ?? '') as string
+    )
+
+    response.redirect(redirectUrl)
   }
 }
 
@@ -87,7 +88,6 @@ async function postHandler(
       const success = await addUser(userName, SYSTEM_USER)
 
       if (success) {
-        // eslint-disable-next-line require-atomic-updates
         hasUsers = true
 
         await updateUser(
@@ -115,7 +115,6 @@ async function postHandler(
 
       userObject = await getUser(userName)
     } else {
-      // eslint-disable-next-line require-atomic-updates
       hasUsers = true
     }
   }

@@ -1,11 +1,11 @@
-import Debug from 'debug';
+import { debuglog } from 'node:util';
 import { DEBUG_NAMESPACE } from '../../debug.config.js';
 import { getConfigProperty } from '../../helpers/config.helpers.js';
 import { getShiftLogConnectionPool } from '../../helpers/database.helpers.js';
 import { usePartialOrCurrentValue } from '../../helpers/sync.helpers.js';
 import getOrAddDataListItemId from '../app/getOrAddDataListItemId.js';
 import getEquipment from './getEquipment.js';
-const debug = Debug(`${DEBUG_NAMESPACE}:database:equipment:addOrUpdateSyncedEquipment`);
+const debug = debuglog(`${DEBUG_NAMESPACE}:database:equipment:addOrUpdateSyncedEquipment`);
 async function addSyncedEquipment(partialEquipment, syncUserName) {
     const pool = await getShiftLogConnectionPool();
     await pool

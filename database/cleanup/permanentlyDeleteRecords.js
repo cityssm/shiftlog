@@ -1,24 +1,24 @@
 import { unlink } from 'node:fs/promises';
-import Debug from 'debug';
+import { debuglog } from 'node:util';
 import { DEBUG_NAMESPACE } from '../../debug.config.js';
 import { getCachedSettingValue } from '../../helpers/cache/settings.cache.js';
 import { getConfigProperty } from '../../helpers/config.helpers.js';
 import { getShiftLogConnectionPool } from '../../helpers/database.helpers.js';
-const debug = Debug(`${DEBUG_NAMESPACE}:database:cleanup`);
+const debug = debuglog(`${DEBUG_NAMESPACE}:database:cleanup`);
 const instance = getConfigProperty('application.instance');
-export const deleteUserName = 'system.databaseCleanup';
+export const deleteUsername = 'system.databaseCleanup';
 export default async function permanentlyDeleteRecords() {
     const errors = [];
     let deletedCount = 0;
     try {
         const pool = await getShiftLogConnectionPool();
         const daysBeforeDeleteString = await getCachedSettingValue('cleanup.daysBeforePermanentDelete');
-        const daysBeforeDelete = Math.max(1, Number.parseInt(daysBeforeDeleteString || '60', 10) || 60);
+        const daysBeforeDelete = Math.max(1, Math.trunc(Number(daysBeforeDeleteString || '60')) || 60);
         debug(`Starting cleanup task with ${daysBeforeDelete} days before permanent delete`);
         const cutoffDate = new Date();
         cutoffDate.setDate(cutoffDate.getDate() - daysBeforeDelete);
         const apiAuditLogRetentionDaysString = await getCachedSettingValue('cleanup.apiAuditLogRetentionDays');
-        const apiAuditLogRetentionDays = Number.parseInt(apiAuditLogRetentionDaysString || '365', 10) || 365;
+        const apiAuditLogRetentionDays = Math.trunc(Number(apiAuditLogRetentionDaysString || '365')) || 365;
         debug(`API audit log retention period: ${apiAuditLogRetentionDays} days`);
         if (apiAuditLogRetentionDays > 0) {
             const apiAuditCutoffDate = new Date();
@@ -93,7 +93,7 @@ export default async function permanentlyDeleteRecords() {
         }
         await pool
             .request()
-            .input('deleteUserName', deleteUserName)
+            .input('deleteUserName', deleteUsername)
             .input('cutoffDate', cutoffDate)
             .input('instance', instance)
             .query(`
@@ -164,7 +164,7 @@ export default async function permanentlyDeleteRecords() {
         }
         await pool
             .request()
-            .input('deleteUserName', deleteUserName)
+            .input('deleteUserName', deleteUsername)
             .input('cutoffDate', cutoffDate)
             .input('instance', instance)
             .query(`
@@ -211,7 +211,7 @@ export default async function permanentlyDeleteRecords() {
         }
         await pool
             .request()
-            .input('deleteUserName', deleteUserName)
+            .input('deleteUserName', deleteUsername)
             .input('cutoffDate', cutoffDate)
             .input('instance', instance)
             .query(`
@@ -258,7 +258,7 @@ export default async function permanentlyDeleteRecords() {
         }
         await pool
             .request()
-            .input('deleteUserName', deleteUserName)
+            .input('deleteUserName', deleteUsername)
             .input('cutoffDate', cutoffDate)
             .input('instance', instance)
             .query(`
@@ -305,7 +305,7 @@ export default async function permanentlyDeleteRecords() {
         }
         await pool
             .request()
-            .input('deleteUserName', deleteUserName)
+            .input('deleteUserName', deleteUsername)
             .input('cutoffDate', cutoffDate)
             .input('instance', instance)
             .query(`
@@ -352,7 +352,7 @@ export default async function permanentlyDeleteRecords() {
         }
         await pool
             .request()
-            .input('deleteUserName', deleteUserName)
+            .input('deleteUserName', deleteUsername)
             .input('cutoffDate', cutoffDate)
             .input('instance', instance)
             .query(`

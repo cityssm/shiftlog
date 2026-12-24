@@ -1,8 +1,8 @@
-/* eslint-disable @typescript-eslint/no-magic-numbers */
+import { debuglog } from 'node:util'
 
-import { ScheduledTask } from '@cityssm/scheduled-task'
 import { hoursToMillis } from '@cityssm/to-millis'
-import Debug from 'debug'
+import { Cron } from 'croner'
+import exitHook from 'exit-hook'
 
 import addOrUpdateSyncedLocation from '../../database/locations/addOrUpdateSyncedLocation.js'
 import getMaximumLocationRecordSyncDateTime from '../../database/locations/getMaximumLocationRecordSyncDateTime.js'
@@ -10,15 +10,14 @@ import { DEBUG_NAMESPACE } from '../../debug.config.js'
 import { getConfigProperty } from '../../helpers/config.helpers.js'
 import type { Location } from '../../types/record.types.js'
 
-const debug = Debug(`${DEBUG_NAMESPACE}:tasks:locationSync`)
+const debug = debuglog(`${DEBUG_NAMESPACE}:tasks:locationSync`)
 
 const systemUserName = 'system'
 
 const syncSource = getConfigProperty('locations.syncSource')
 
 let syncFunction:
-  | (() => Promise<Array<Partial<Location>> | undefined>)
-  | undefined
+  (() => Promise<Array<Partial<Location>> | undefined>) | undefined
 
 if (syncSource === 'arcgis') {
   const importedModule = await import('./arcgis.locationSync.js')
@@ -61,25 +60,15 @@ if (syncFunction !== undefined) {
 
   const lastRunDateTime = await getMaximumLocationRecordSyncDateTime()
 
-  const scheduledTask = new ScheduledTask(
-    `Location Sync (${syncSource})`,
-    runSync,
-    {
-      schedule: {
-        dayOfWeek: 0,
-        hour: 1,
-        minute: 0,
-        second: 0
-      },
+  const cronExpression = '0 1 * * 0' // At 01:00 on Sunday
 
-      lastRunMillis: lastRunDateTime?.getTime(),
-      minimumIntervalMillis: hoursToMillis(12),
-
-      startTask: true
-    }
-  )
+  const job = new Cron(cronExpression, {}, runSync)
 
   if (Date.now() - (lastRunDateTime?.getTime() ?? 0) > hoursToMillis(12)) {
-    await scheduledTask.runTask()
+    await job.trigger()
   }
+
+  exitHook(() => {
+    job.stop()
+  })
 }

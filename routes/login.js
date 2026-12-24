@@ -1,5 +1,5 @@
+import { debuglog } from 'node:util';
 import { clearAbuse, recordAbuse } from '@cityssm/express-abuse-points';
-import Debug from 'debug';
 import { Router } from 'express';
 import addUser from '../database/users/addUser.js';
 import { getUserCount } from '../database/users/getUsers.js';
@@ -8,22 +8,22 @@ import { DEBUG_NAMESPACE } from '../debug.config.js';
 import { authenticate, getSafeRedirectUrl } from '../helpers/authentication.helpers.js';
 import { getConfigProperty } from '../helpers/config.helpers.js';
 import { getUser, SYSTEM_USER } from '../helpers/user.helpers.js';
-const debug = Debug(`${DEBUG_NAMESPACE}:routes:login`);
+const debug = debuglog(`${DEBUG_NAMESPACE}:routes:login`);
 export const router = Router();
 let hasUsers = false;
 function getHandler(request, response) {
     const sessionCookieName = getConfigProperty('session.cookieName');
-    if (request.session.user !== undefined &&
-        request.cookies[sessionCookieName] !== undefined) {
-        const redirectUrl = getSafeRedirectUrl((request.query.redirect ?? ''));
-        response.redirect(redirectUrl);
-    }
-    else {
+    if (request.session.user === undefined ||
+        request.cookies[sessionCookieName] === undefined) {
         response.render('login', {
             message: '',
             redirect: request.query.redirect,
             userName: ''
         });
+    }
+    else {
+        const redirectUrl = getSafeRedirectUrl((request.query.redirect ?? ''));
+        response.redirect(redirectUrl);
     }
 }
 async function postHandler(request, response) {

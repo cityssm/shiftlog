@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers */
+import { debuglog } from 'node:util'
 
-import { ScheduledTask } from '@cityssm/scheduled-task'
 import { minutesToMillis } from '@cityssm/to-millis'
-import Debug from 'debug'
-import { Range } from 'node-schedule'
+import { Cron } from 'croner'
+import exitHook from 'exit-hook'
 
 import addOrUpdateSyncedEquipment from '../../database/equipment/addOrUpdateSyncedEquipment.js'
 import getMaximumEquipmentRecordSyncDateTime from '../../database/equipment/getMaximumEquipmentRecordSyncDateTime.js'
@@ -11,15 +11,14 @@ import { DEBUG_NAMESPACE } from '../../debug.config.js'
 import { getConfigProperty } from '../../helpers/config.helpers.js'
 import type { Equipment } from '../../types/record.types.js'
 
-const debug = Debug(`${DEBUG_NAMESPACE}:tasks:equipmentSync`)
+const debug = debuglog(`${DEBUG_NAMESPACE}:tasks:equipmentSync`)
 
 const systemUserName = 'system'
 
 const syncSource = getConfigProperty('equipment.syncSource')
 
 let syncFunction:
-  | (() => Promise<Array<Partial<Equipment>> | undefined>)
-  | undefined
+  (() => Promise<Array<Partial<Equipment>> | undefined>) | undefined
 
 if (syncSource === 'pearl') {
   const importedModule = await import('./pearl.equipmentSync.js')
@@ -68,25 +67,15 @@ if (syncFunction !== undefined) {
 
   const lastRunDateTime = await getMaximumEquipmentRecordSyncDateTime()
 
-  const scheduledTask = new ScheduledTask(
-    `Equipment Sync (${syncSource})`,
-    runSync,
-    {
-      schedule: {
-        dayOfWeek: new Range(1, 5),
-        hour: new Range(8, 16),
-        minute: 0,
-        second: 0
-      },
+  const cronExpression = '15 8-16 * * 1-5' // At minute 15 past every hour from 8 through 16 on Monday through Friday
 
-      lastRunMillis: lastRunDateTime?.getTime(),
-      minimumIntervalMillis: minutesToMillis(45),
-
-      startTask: true
-    }
-  )
+  const job = new Cron(cronExpression, {}, runSync)
 
   if (Date.now() - (lastRunDateTime?.getTime() ?? 0) > minutesToMillis(45)) {
-    await scheduledTask.runTask()
+    await job.trigger()
   }
+
+  exitHook(() => {
+    job.stop()
+  })
 }

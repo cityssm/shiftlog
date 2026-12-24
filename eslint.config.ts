@@ -1,4 +1,4 @@
-/* eslint-disable no-secrets/no-secrets */
+/* eslint-disable @typescript-eslint/naming-convention */
 
 import configWebApp, { defineConfig } from 'eslint-config-cityssm'
 
@@ -21,27 +21,39 @@ export const config = defineConfig(configWebApp, {
   rules: {
     '@typescript-eslint/no-unsafe-type-assertion': 'off',
 
-    'no-unsanitized/method': [
+    'browser-security/no-innerhtml': [
       'error',
       {
-        escape: {
-          methods: escapedMethods
-        }
-      }
-    ],
-
-    'no-unsanitized/property': [
-      'error',
-      {
-        escape: {
-          methods: escapedMethods
-        }
+        trustedSanitizers: escapedMethods
       }
     ],
 
     'require-unicode-regexp': 'off',
 
-    'unicorn/no-null': 'off'
+    'unicorn/consistent-compound-words': [
+      'error',
+      {
+        allowList: {
+          syncUserName: true,
+          systemUserName: true,
+          taskUserName: true,
+
+          userName: true,
+          UserName: true
+        }
+      }
+    ],
+
+    'unicorn/name-replacements': [
+      'error',
+      {
+        allowList: {
+          application: true,
+          Application: true,
+          Configuration: true
+        }
+      }
+    ]
   }
 })
 

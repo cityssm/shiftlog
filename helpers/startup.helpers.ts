@@ -1,10 +1,10 @@
-import Debug from 'debug'
+import { debuglog } from 'node:util'
 
 import createDataList from '../database/app/createDataList.js'
 import getDataLists from '../database/app/getDataLists.js'
 import { DEBUG_NAMESPACE } from '../debug.config.js'
 
-const debug = Debug(`${DEBUG_NAMESPACE}:startup`)
+const debug = debuglog(`${DEBUG_NAMESPACE}:startup`)
 
 /**
  * System list keys that are required for the application to function properly.

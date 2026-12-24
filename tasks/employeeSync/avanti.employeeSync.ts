@@ -1,11 +1,16 @@
+/* eslint-disable @typescript-eslint/naming-convention */
+
+import { debuglog } from 'node:util'
+
 import { AvantiApi } from '@cityssm/avanti-api'
-import Debug from 'debug'
 
 import { DEBUG_NAMESPACE } from '../../debug.config.js'
 import { getConfigProperty } from '../../helpers/config.helpers.js'
 import type { Employee } from '../../types/record.types.js'
 
-const debug = Debug(`${DEBUG_NAMESPACE}:tasks:employeeSync:avanti.employeeSync`)
+const debug = debuglog(
+  `${DEBUG_NAMESPACE}:tasks:employeeSync:avanti.employeeSync`
+)
 
 export default async function getEmployees(): Promise<
   Array<Partial<Employee>> | undefined

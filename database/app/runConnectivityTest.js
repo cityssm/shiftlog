@@ -1,9 +1,9 @@
 import { setTimeout as delay } from 'node:timers/promises';
+import { debuglog } from 'node:util';
 import { millisecondsInOneHour, secondsToMillis } from '@cityssm/to-millis';
-import Debug from 'debug';
 import { DEBUG_NAMESPACE } from '../../debug.config.js';
 import { getShiftLogConnectionPool } from '../../helpers/database.helpers.js';
-const debug = Debug(`${DEBUG_NAMESPACE}:database:runConnectivityTest`);
+const debug = debuglog(`${DEBUG_NAMESPACE}:database:runConnectivityTest`);
 export default async function runConnectivityTest() {
     try {
         const pool = await getShiftLogConnectionPool();
@@ -26,13 +26,14 @@ export async function runConnectivityTestUntilSuccess() {
     let retryCount = 0;
     while (!isConnected) {
         isConnected = await runConnectivityTest();
-        if (!isConnected) {
-            debug(`Database not yet available, retrying in ${retryIntervalSeconds} seconds...`);
-            retryCount += 1;
-            if (retryCount >= maxRetries) {
-                throw new Error('Maximum database connectivity retry attempts reached.');
-            }
-            await delay(retryIntervalMs);
+        if (isConnected) {
+            continue;
         }
+        debug(`Database not yet available, retrying in ${retryIntervalSeconds} seconds...`);
+        retryCount += 1;
+        if (retryCount >= maxRetries) {
+            throw new Error('Maximum database connectivity retry attempts reached.');
+        }
+        await delay(retryIntervalMs);
     }
 }

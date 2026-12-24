@@ -1,6 +1,7 @@
-import Debug from 'debug';
+import process from 'node:process';
+import { debuglog } from 'node:util';
 import { DEBUG_NAMESPACE } from '../debug.config.js';
-const debug = Debug(`${DEBUG_NAMESPACE}:helpers.notification:${process.pid}`);
+const debug = debuglog(`${DEBUG_NAMESPACE}:helpers.notification:${process.pid}`);
 export function sendNotificationWorkerMessage(notificationQueue, recordId) {
     if (process.send === undefined) {
         return;

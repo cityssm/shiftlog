@@ -1,27 +1,20 @@
-/* eslint-disable no-secrets/no-secrets */
 /* eslint-disable max-lines */
 /* eslint-disable no-await-in-loop */
 
 import { unlink } from 'node:fs/promises'
-
-import Debug from 'debug'
+import { debuglog } from 'node:util'
 
 import { DEBUG_NAMESPACE } from '../../debug.config.js'
 import { getCachedSettingValue } from '../../helpers/cache/settings.cache.js'
 import { getConfigProperty } from '../../helpers/config.helpers.js'
 import { getShiftLogConnectionPool } from '../../helpers/database.helpers.js'
 
-const debug = Debug(`${DEBUG_NAMESPACE}:database:cleanup`)
+const debug = debuglog(`${DEBUG_NAMESPACE}:database:cleanup`)
 
 const instance = getConfigProperty('application.instance')
 
-interface DeletedAttachment {
-  workOrderAttachmentId: number
-  fileSystemPath: string
-  recordDelete_dateTime: Date
-}
-
-export const deleteUserName = 'system.databaseCleanup'
+// eslint-disable-next-line unicorn/no-non-function-verb-prefix
+export const deleteUsername = 'system.databaseCleanup'
 
 /**
  * Permanently deletes records that have been marked as deleted for a minimum number of days
@@ -38,6 +31,11 @@ export default async function permanentlyDeleteRecords(): Promise<{
   let deletedCount = 0
 
   try {
+    type DeletedAttachment = {
+      workOrderAttachmentId: number
+      fileSystemPath: string
+      recordDelete_dateTime: Date
+    }
     const pool = await getShiftLogConnectionPool()
 
     // Get the minimum days before permanent delete setting
@@ -46,7 +44,7 @@ export default async function permanentlyDeleteRecords(): Promise<{
     )
     const daysBeforeDelete = Math.max(
       1,
-      Number.parseInt(daysBeforeDeleteString || '60', 10) || 60
+      Math.trunc(Number(daysBeforeDeleteString || '60')) || 60
     )
 
     debug(
@@ -62,7 +60,7 @@ export default async function permanentlyDeleteRecords(): Promise<{
       'cleanup.apiAuditLogRetentionDays'
     )
     const apiAuditLogRetentionDays =
-      Number.parseInt(apiAuditLogRetentionDaysString || '365', 10) || 365
+      Math.trunc(Number(apiAuditLogRetentionDaysString || '365')) || 365
 
     debug(`API audit log retention period: ${apiAuditLogRetentionDays} days`)
 
@@ -126,7 +124,6 @@ export default async function permanentlyDeleteRecords(): Promise<{
     for (const attachment of attachmentsResult.recordset) {
       try {
         // Delete the file from the filesystem
-        // eslint-disable-next-line security/detect-non-literal-fs-filename
         await unlink(attachment.fileSystemPath)
 
         debug(
@@ -164,7 +161,7 @@ export default async function permanentlyDeleteRecords(): Promise<{
 
     await pool
       .request()
-      .input('deleteUserName', deleteUserName)
+      .input('deleteUserName', deleteUsername)
       .input('cutoffDate', cutoffDate)
       .input('instance', instance)
       .query(/* sql */ `
@@ -256,7 +253,7 @@ export default async function permanentlyDeleteRecords(): Promise<{
 
     await pool
       .request()
-      .input('deleteUserName', deleteUserName)
+      .input('deleteUserName', deleteUsername)
       .input('cutoffDate', cutoffDate)
       .input('instance', instance)
       .query(/* sql */ `
@@ -312,7 +309,7 @@ export default async function permanentlyDeleteRecords(): Promise<{
 
     await pool
       .request()
-      .input('deleteUserName', deleteUserName)
+      .input('deleteUserName', deleteUsername)
       .input('cutoffDate', cutoffDate)
       .input('instance', instance)
       .query(/* sql */ `
@@ -368,7 +365,7 @@ export default async function permanentlyDeleteRecords(): Promise<{
 
     await pool
       .request()
-      .input('deleteUserName', deleteUserName)
+      .input('deleteUserName', deleteUsername)
       .input('cutoffDate', cutoffDate)
       .input('instance', instance)
       .query(/* sql */ `
@@ -424,7 +421,7 @@ export default async function permanentlyDeleteRecords(): Promise<{
 
     await pool
       .request()
-      .input('deleteUserName', deleteUserName)
+      .input('deleteUserName', deleteUsername)
       .input('cutoffDate', cutoffDate)
       .input('instance', instance)
       .query(/* sql */ `
@@ -480,7 +477,7 @@ export default async function permanentlyDeleteRecords(): Promise<{
 
     await pool
       .request()
-      .input('deleteUserName', deleteUserName)
+      .input('deleteUserName', deleteUsername)
       .input('cutoffDate', cutoffDate)
       .input('instance', instance)
       .query(/* sql */ `

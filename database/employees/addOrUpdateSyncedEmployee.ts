@@ -1,4 +1,4 @@
-import Debug from 'debug'
+import { debuglog } from 'node:util'
 
 import { DEBUG_NAMESPACE } from '../../debug.config.js'
 import { getConfigProperty } from '../../helpers/config.helpers.js'
@@ -8,7 +8,7 @@ import type { Employee } from '../../types/record.types.js'
 
 import getEmployee from './getEmployee.js'
 
-const debug = Debug(
+const debug = debuglog(
   `${DEBUG_NAMESPACE}:database:employees:addOrUpdateSyncedEmployee`
 )
 

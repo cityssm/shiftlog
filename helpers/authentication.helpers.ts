@@ -1,3 +1,5 @@
+import { debuglog } from 'node:util'
+
 import {
   type BaseAuthenticator,
   ActiveDirectoryAuthenticator,
@@ -5,13 +7,12 @@ import {
   FunctionAuthenticator,
   PlainTextAuthenticator
 } from '@cityssm/authentication-helper'
-import Debug from 'debug'
 
 import { DEBUG_NAMESPACE } from '../debug.config.js'
 
 import { getConfigProperty } from './config.helpers.js'
 
-const debug = Debug(`${DEBUG_NAMESPACE}:helpers:authentication`)
+const debug = debuglog(`${DEBUG_NAMESPACE}:helpers:authentication`)
 
 let authenticator: BaseAuthenticator | undefined
 
@@ -29,19 +30,23 @@ if (authenticationConfig === undefined) {
       )
       break
     }
+
     case 'adWebAuth': {
       authenticator = new ADWebAuthAuthenticator(authenticationConfig.config)
       break
     }
+
     case 'function': {
       authenticator = new FunctionAuthenticator(authenticationConfig.config)
       break
     }
+
     case 'plainText': {
       debug('WARNING: Using plain text authentication.')
       authenticator = new PlainTextAuthenticator(authenticationConfig.config)
       break
     }
+
     // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
     default: {
       debug("Unknown 'login.authentication' type")
@@ -73,8 +78,6 @@ const workOrderRouter = getConfigProperty('workOrders.router').toLowerCase()
 const shiftRouter = getConfigProperty('shifts.router').toLowerCase()
 const timesheetRouter = getConfigProperty('timesheets.router').toLowerCase()
 
-/* eslint-disable @cspell/spellchecker */
-
 const safeRedirects = new Set([
   '/admin/apiauditlogs',
   '/admin/assignedto',
@@ -94,8 +97,6 @@ const safeRedirects = new Set([
   '/dashboard/reports',
   '/dashboard/usersettings'
 ])
-
-/* eslint-enable @cspell/spellchecker */
 
 export function getSafeRedirectUrl(possibleRedirectUrl = ''): string {
   const urlPrefix = getConfigProperty('reverseProxy.urlPrefix')

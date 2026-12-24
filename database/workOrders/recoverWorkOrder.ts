@@ -3,7 +3,7 @@
 import { getConfigProperty } from '../../helpers/config.helpers.js'
 import { getShiftLogConnectionPool } from '../../helpers/database.helpers.js'
 import { sendNotificationWorkerMessage } from '../../helpers/notification.helpers.js'
-import { deleteUserName } from '../cleanup/permanentlyDeleteRecords.js'
+import { deleteUsername } from '../cleanup/permanentlyDeleteRecords.js'
 
 const workOrderTablesToRestore = [
   'ShiftLog.WorkOrderAttachments',
@@ -46,7 +46,7 @@ export default async function recoverWorkOrder(
         .input('workOrderId', workOrderId)
         .input('instance', getConfigProperty('application.instance'))
         .input('userName', userName)
-        .input('deleteUserName', deleteUserName)
+        .input('deleteUserName', deleteUsername)
         .query(/* sql */ `
           UPDATE ${tableName}
           SET

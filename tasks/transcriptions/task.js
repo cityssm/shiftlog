@@ -1,16 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { debuglog } from 'node:util';
 import fileToText from '@cityssm/file-to-text';
 import { millisecondsInOneMinute } from '@cityssm/to-millis';
-import Debug from 'debug';
 import exitHook from 'exit-hook';
 import { clearIntervalAsync, setIntervalAsync } from 'set-interval-async/fixed';
 import getWorkOrderAttachmentsForTranscription from '../../database/workOrders/getWorkOrderAttachmentsForTranscription.js';
-import { getConfigProperty } from '../../helpers/config.helpers.js';
 import updateWorkOrderAttachmentDescription from '../../database/workOrders/updateWorkOrderAttachmentDescription.js';
 import { DEBUG_NAMESPACE } from '../../debug.config.js';
+import { getConfigProperty } from '../../helpers/config.helpers.js';
 const attachmentStoragePath = getConfigProperty('application.attachmentStoragePath');
-const debug = Debug(`${DEBUG_NAMESPACE}:tasks:transcriptions`);
+const debug = debuglog(`${DEBUG_NAMESPACE}:tasks:transcriptions`);
 const taskUserName = 'system.transcriptionTask';
 async function transcribeFiles() {
     const attachmentsToTranscribe = await getWorkOrderAttachmentsForTranscription();
@@ -27,7 +27,7 @@ async function transcribeFiles() {
             const attachmentText = await fileToText(filePath);
             await updateWorkOrderAttachmentDescription({
                 workOrderAttachmentId: attachment.workOrderAttachmentId,
-                attachmentDescription: attachmentText.substring(0, 4000)
+                attachmentDescription: attachmentText.slice(0, 4000)
             }, taskUserName);
         }
         catch (error) {

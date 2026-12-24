@@ -1,10 +1,10 @@
-import Debug from 'debug';
+import { debuglog } from 'node:util';
 import { DEBUG_NAMESPACE } from '../../debug.config.js';
 import { getConfigProperty } from '../../helpers/config.helpers.js';
 import { getShiftLogConnectionPool } from '../../helpers/database.helpers.js';
 import { usePartialOrCurrentValue } from '../../helpers/sync.helpers.js';
 import getEmployee from './getEmployee.js';
-const debug = Debug(`${DEBUG_NAMESPACE}:database:employees:addOrUpdateSyncedEmployee`);
+const debug = debuglog(`${DEBUG_NAMESPACE}:database:employees:addOrUpdateSyncedEmployee`);
 async function addSyncedEmployee(partialEmployee, syncUserName) {
     const pool = await getShiftLogConnectionPool();
     await pool
