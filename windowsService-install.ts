@@ -1,5 +1,7 @@
 /* eslint-disable unicorn/filename-case -- Dash is OK */
 
+import process from 'node:process'
+
 import { Service } from 'node-windows'
 
 import { getServiceConfig } from './windowsService.js'

@@ -15,7 +15,7 @@
       ></button>
     </div>
     <section class="modal-card-body">
-      <form id="form--editTimesheetRow">
+      <form id="form--editTimesheetRow" method="post">
         <input
           id="editTimesheetRow--timesheetRowId"
           name="timesheetRowId"
@@ -39,7 +39,7 @@
           </div>
         </div>
         <div class="field">
-          <label class="label">
+          <label class="label" for="editTimesheetRow--employeeDisplay">
             Employee
           </label>
           <div class="control">
@@ -54,7 +54,7 @@
           <p class="help">Employee cannot be changed after row creation</p>
         </div>
         <div class="field">
-          <label class="label">
+          <label class="label" for="editTimesheetRow--equipmentDisplay">
             <span data-section-alias="equipmentSectionNameSingular">Equipment</span>
           </label>
           <div class="control">

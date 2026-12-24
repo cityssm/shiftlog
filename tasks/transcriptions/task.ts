@@ -64,9 +64,6 @@ async function transcribeFiles(): Promise<void> {
   }
 }
 
-// TODO: Remove from startup
-await transcribeFiles()
-
 const pollingIntervalMillis = millisecondsInOneMinute
 
 const intervalTimer = setIntervalAsync(transcribeFiles, pollingIntervalMillis)

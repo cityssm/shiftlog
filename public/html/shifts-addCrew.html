@@ -15,23 +15,24 @@
       ></button>
     </div>
     <section class="modal-card-body">
-      <form id="form--addCrew">
+      <form id="form--addCrew" method="post">
         <input name="shiftId" type="hidden" />
         <div class="field">
-          <label class="label">Crew</label>
+          <label class="label" for="form--addCrew--crewId">Crew</label>
           <div class="control">
             <div class="select is-fullwidth">
-              <select name="crewId" required>
+              <select id="form--addCrew--crewId" name="crewId" required>
                 <option value="">(Select Crew)</option>
               </select>
             </div>
           </div>
         </div>
         <div class="field">
-          <label class="label">Note</label>
+          <label class="label" for="form--addCrew--shiftCrewNote">Note</label>
           <div class="control">
             <textarea
               class="textarea"
+              id="form--addCrew--shiftCrewNote"
               name="shiftCrewNote"
               maxlength="200"
             ></textarea>

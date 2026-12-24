@@ -91,6 +91,7 @@ export default async function handler(
       if (fs.existsSync(file.path)) {
         fs.unlinkSync(file.path)
       }
+      
       if (fs.existsSync(filePath)) {
         fs.unlinkSync(filePath)
       }

@@ -18,12 +18,12 @@
       <!-- Search filters -->
       <div class="box" id="box--searchFilters">
         <h3 class="title is-5">Search Past Shifts</h3>
-        <form id="form--searchShifts">
+        <form id="form--searchShifts" method="post">
           <input name="currentShiftId" type="hidden" />
           <input name="shiftDateString" type="hidden" />
           
           <div class="field">
-            <label class="label">Shift Type</label>
+            <label class="label" for="search--shiftTypeDataListItemId">Shift Type</label>
             <div class="control">
               <div class="select is-fullwidth">
                 <select id="search--shiftTypeDataListItemId" name="shiftTypeDataListItemId">
@@ -34,7 +34,7 @@
           </div>
           
           <div class="field">
-            <label class="label">Supervisor</label>
+            <label class="label" for="search--supervisorEmployeeNumber">Supervisor</label>
             <div class="control">
               <div class="select is-fullwidth">
                 <select id="search--supervisorEmployeeNumber" name="supervisorEmployeeNumber">
@@ -45,7 +45,7 @@
           </div>
           
           <div class="field">
-            <label class="label">Shift Time</label>
+            <label class="label" for="search--shiftTimeDataListItemId">Shift Time</label>
             <div class="control">
               <div class="select is-fullwidth">
                 <select id="search--shiftTimeDataListItemId" name="shiftTimeDataListItemId">
@@ -75,13 +75,13 @@
       </div>
       
       <!-- Import form -->
-      <form id="form--import">
+      <form id="form--import" method="post">
         <input name="currentShiftId" type="hidden" />
 
         <div class="columns">
           <div class="column">
             <div class="field">
-              <label class="label">Selected Shift ID</label>
+              <label class="label" for="input--previousShiftId">Selected Shift ID</label>
               <div class="control">
                 <input
                   class="input"

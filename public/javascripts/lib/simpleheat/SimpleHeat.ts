@@ -1,6 +1,6 @@
 /* eslint-disable unicorn/filename-case */
 
-function SimpleHeat(canvas) {
+function SimpleHeat(canvas: HTMLCanvasElement | string) {
   if (!(this instanceof SimpleHeat)) return new SimpleHeat(canvas)
 
   this._canvas = canvas =

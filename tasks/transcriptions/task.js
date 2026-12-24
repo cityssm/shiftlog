@@ -39,7 +39,6 @@ async function transcribeFiles() {
         }
     }
 }
-await transcribeFiles();
 const pollingIntervalMillis = millisecondsInOneMinute;
 const intervalTimer = setIntervalAsync(transcribeFiles, pollingIntervalMillis);
 exitHook(() => {

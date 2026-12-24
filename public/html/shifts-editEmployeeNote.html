@@ -15,14 +15,15 @@
       ></button>
     </div>
     <section class="modal-card-body">
-      <form id="form--editEmployeeNote">
+      <form id="form--editEmployeeNote" method="post">
         <input name="shiftId" type="hidden" />
         <input name="employeeNumber" type="hidden" />
         <div class="field">
-          <label class="label">Note</label>
+          <label class="label" for="form--editEmployeeNote--shiftEmployeeNote">Note</label>
           <div class="control">
             <textarea
               class="textarea"
+              id="form--editEmployeeNote--shiftEmployeeNote"
               name="shiftEmployeeNote"
               maxlength="200"
             ></textarea>

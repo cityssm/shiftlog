@@ -15,14 +15,14 @@
       ></button>
     </div>
     <section class="modal-card-body">
-      <form id="form--editEmployeeCrew">
+      <form id="form--editEmployeeCrew" method="post">
         <input name="shiftId" type="hidden" />
         <input name="employeeNumber" type="hidden" />
         <div class="field">
-          <label class="label">Crew</label>
+          <label class="label" for="form--editEmployeeCrew--crewId">Crew</label>
           <div class="control">
             <div class="select is-fullwidth">
-              <select name="crewId">
+              <select id="form--editEmployeeCrew--crewId" name="crewId">
                 <option value="">(None)</option>
               </select>
             </div>
